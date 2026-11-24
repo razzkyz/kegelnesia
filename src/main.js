@@ -17,10 +17,8 @@ async function load() {
   st.profile = st.user ? (await sb.from('profiles').select('*').eq('id', st.user.id).single()).data : null
   st.cfg = (await sb.from('settings').select('*').single()).data || {
     price: 129000,
-    bank_name: 'BCA',
-    bank_account: '1234567890',
-    bank_holder: 'KegelNesia',
-    whatsapp_number: '6281234567890'
+    whatsapp_number: '6281234567890',
+    qris_path: null
   }
 }
 
@@ -128,19 +126,15 @@ async function pay(v) {
 
             <div class="co-field" style="margin-top:20px">
               <label>Metode pembayaran</label>
-              <div class="methods-row">
-                <div class="method-card active" data-method="bank">
-                  <input type="radio" name="payment_method" value="bank" checked>
-                  <div class="method-info">
-                    <div class="method-title">Transfer Bank</div>
-                    <div class="method-desc">Tanpa biaya admin</div>
-                  </div>
-                </div>
-                <div class="method-card" data-method="qris">
-                  <input type="radio" name="payment_method" value="qris">
-                  <div class="method-info">
-                    <div class="method-title">QRIS</div>
-                    <div class="method-desc">Biaya 0.7%</div>
+              <div class="method-card active" style="cursor:default;border-color:var(--pri);background:#f2f5fd">
+                <div class="method-info" style="display:flex;align-items:center;gap:12px;width:100%">
+                  <div style="font-size:1.6rem">📱</div>
+                  <div style="flex:1">
+                    <div class="method-title" style="display:flex;align-items:center;gap:8px">
+                      <span>QRIS</span>
+                      <span class="badge on" style="font-size:0.75rem">Scan & Bayar Instan</span>
+                    </div>
+                    <div class="method-desc">Bisa scan dari BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay</div>
                   </div>
                 </div>
               </div>
@@ -296,20 +290,7 @@ async function pay(v) {
     </div>`
 
     // Logika Interaktif Form Checkout
-    let activeMethod = 'bank'
     let hasAddon = false
-
-    const methodCards = v.querySelectorAll('.method-card')
-    methodCards.forEach(card => {
-      card.onclick = () => {
-        methodCards.forEach(c => c.classList.remove('active'))
-        card.classList.add('active')
-        const radio = card.querySelector('input')
-        radio.checked = true
-        activeMethod = card.dataset.method
-        calcTotal()
-      }
-    })
 
     const bumpCheckbox = v.querySelector('#addAntiBuncit')
     const bumpCard = v.querySelector('#bumpCard')
@@ -328,16 +309,9 @@ async function pay(v) {
 
     function calcTotal() {
       let sub = promoPrice + (hasAddon ? bumpPrice : 0)
-      let fee = 0
-      if (activeMethod === 'bank') {
-        fee = uniqueCode
-        v.querySelector('#rowFee span:first-child').textContent = 'Kode Unik Verifikasi'
-        v.querySelector('#txtFee').textContent = `+ ${rp(fee)}`
-      } else {
-        fee = Math.round(sub * 0.007)
-        v.querySelector('#rowFee span:first-child').textContent = 'Biaya QRIS (0.7%)'
-        v.querySelector('#txtFee').textContent = `+ ${rp(fee)}`
-      }
+      let fee = uniqueCode
+      v.querySelector('#rowFee span:first-child').textContent = 'Kode Unik Verifikasi'
+      v.querySelector('#txtFee').textContent = `+ ${rp(fee)}`
       const grandTotal = sub + fee
       v.querySelector('#totalBayar').textContent = rp(grandTotal)
       v.querySelector('#submitOrderBtn').textContent = `Bayar Sekarang (${rp(grandTotal)})`
@@ -381,28 +355,25 @@ async function pay(v) {
         name,
         whatsapp,
         email,
-        method: activeMethod,
+        method: 'qris',
         hasAddon,
         amount: finalAmount
       })
     }
   }
 
-  // Langkah 2: Layar Pembayaran (Transfer Bank / QRIS) + Konfirmasi WhatsApp
+  // Langkah 2: Layar Pembayaran QRIS + Konfirmasi WhatsApp
   function showPaymentStep(order) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
     const qrUrl = c.qris_path ? sb.storage.from('qris').getPublicUrl(c.qris_path).data.publicUrl : null
-    const bankName = c.bank_name || 'BCA'
-    const bankAcc = c.bank_account || '1234567890'
-    const bankHolder = c.bank_holder || 'KegelNesia'
     const waNum = c.whatsapp_number || '6281234567890'
 
-    const waMessage = `Halo Admin KegelNesia, saya mau konfirmasi pembayaran:
+    const waMessage = `Halo Admin KegelNesia, saya mau konfirmasi pembayaran QRIS:
 - Nama: ${order.name}
 - WhatsApp: ${order.whatsapp}
 - Email: ${order.email}
 - Paket: KegelNesia Premium Lifetime${order.hasAddon ? ' + Program Anti Buncit' : ''}
-- Metode: ${order.method === 'bank' ? 'Transfer Bank' : 'QRIS'}
+- Metode: QRIS
 - Total: ${rp(order.amount)}
 
 Mohon diproses untuk pengaktifan akses. Terima kasih!`
@@ -411,8 +382,8 @@ Mohon diproses untuk pengaktifan akses. Terima kasih!`
     <div style="max-width:580px;margin:16px auto">
       <div class="co-card" style="text-align:center">
         <span class="badge on" style="font-size:.9rem;padding:6px 14px;margin-bottom:12px;display:inline-block">Pesanan Diterima</span>
-        <h2 style="margin:8px 0">Selesaikan Pembayaran</h2>
-        <p class="mut" style="font-size:.95rem">Halo <b>${esc(order.name)}</b>, silakan transfer nominal persis di bawah ini:</p>
+        <h2 style="margin:8px 0">Selesaikan Pembayaran QRIS</h2>
+        <p class="mut" style="font-size:.95rem">Halo <b>${esc(order.name)}</b>, silakan scan barcode QRIS dan bayar sesuai nominal persis berikut:</p>
         
         <div style="background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:18px;margin:18px 0">
           <span style="font-size:.85rem;color:var(--mut);font-weight:600;display:block">TOTAL YANG HARUS DIBAYAR</span>
@@ -420,43 +391,33 @@ Mohon diproses untuk pengaktifan akses. Terima kasih!`
           <button type="button" class="copy-pill" id="copyNominal" data-val="${order.amount}">Salin Nominal</button>
         </div>
 
-        ${order.method === 'bank' ? `
-          <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;margin-bottom:18px">
-            <h4 style="margin:0 0 10px;font-size:1.05rem">Transfer ke Rekening Resmi:</h4>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
-              <span class="mut">Bank:</span>
-              <b>${bankName}</b>
+        <div style="background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px">
+          <h4 style="margin:0 0 12px;font-size:1.05rem">Scan Barcode QRIS</h4>
+          ${qrUrl ? `
+            <div style="background:#fff;padding:12px;border-radius:12px;display:inline-block;border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,0.06)">
+              <img src="${esc(qrUrl)}" alt="Barcode QRIS Pembayaran" style="max-width:280px;width:100%;height:auto;display:block;border-radius:8px">
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
-              <span class="mut">Nomor Rekening:</span>
-              <div>
-                <b id="accNum">${bankAcc}</b>
-                <button type="button" class="copy-pill" id="copyAcc" data-val="${bankAcc}" style="margin-left:8px">Salin</button>
-              </div>
+            <div style="margin-top:10px">
+              <a href="${esc(qrUrl)}" download="QRIS-KegelNesia.png" target="_blank" class="copy-pill" style="text-decoration:none;display:inline-block">⬇️ Buka / Unduh Barcode</a>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0">
-              <span class="mut">Atas Nama:</span>
-              <b>${bankHolder}</b>
+            <p class="mut" style="font-size:.85rem;margin:12px 0 0">
+              Bisa di-scan dari <b>BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay</b>, dll.
+            </p>
+          ` : `
+            <div style="background:#f8fafc;border:2px dashed #cbd5e1;border-radius:14px;padding:24px 16px;margin:8px 0">
+              <div style="font-size:2.5rem;margin-bottom:8px">📷</div>
+              <p style="font-weight:700;color:#334155;margin:0 0 4px">Barcode QRIS Sedang Disiapkan</p>
+              <p class="mut" style="font-size:0.85rem;margin:0">Admin akan segera menambahkan barcode QRIS di dashboard. Kamu bisa langsung konfirmasi ke admin via tombol WhatsApp di bawah.</p>
             </div>
-          </div>
-        ` : `
-          <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px">
-            <h4 style="margin:0 0 12px;font-size:1.05rem">Scan QRIS</h4>
-            ${qrUrl ? `
-              <img src="${esc(qrUrl)}" alt="QRIS" style="max-width:260px;width:100%;border-radius:10px;background:#fff;border:1px solid var(--line)">
-              <p class="mut" style="font-size:.85rem;margin:8px 0 0">Bisa di-scan dari GoPay, OVO, DANA, ShopeePay, BCA, dll.</p>
-            ` : `
-              <p class="mut">QRIS sedang disiapkan admin. Silakan gunakan Transfer Bank atau hubungi WhatsApp.</p>
-            `}
-          </div>
-        `}
+          `}
+        </div>
 
         <!-- Form Kirim Bukti Pembayaran -->
         <div style="background:#f9fafb;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;margin-bottom:16px">
-          <h4 style="margin:0 0 6px;font-size:1rem">Sudah transfer? Kirim bukti di sini:</h4>
-          <p class="mut" style="font-size:.84rem;margin:0 0 12px">Akun langsung aktif setelah bukti diperiksa oleh sistem / admin.</p>
+          <h4 style="margin:0 0 6px;font-size:1rem">Sudah bayar? Kirim bukti di sini:</h4>
+          <p class="mut" style="font-size:.84rem;margin:0 0 12px">Akun langsung aktif setelah bukti diperiksa oleh admin.</p>
           <form id="proofForm">
-            <input name="sender" placeholder="Nama pemilik rekening / e-wallet pengirim" required style="margin-bottom:10px">
+            <input name="sender" placeholder="Nama akun e-wallet / m-banking pengirim" required style="margin-bottom:10px">
             <input name="file" type="file" accept="image/*" required style="margin-bottom:10px">
             <p id="proofErr" class="err" style="margin-bottom:8px"></p>
             <button class="btn" style="width:100%" id="btnSendProof">Kirim Bukti Pembayaran</button>
@@ -472,16 +433,11 @@ Mohon diproses untuk pengaktifan akses. Terima kasih!`
       </div>
     </div>`
 
-    // Copy Nominal & Rekening
+    // Copy Nominal
     v.querySelector('#copyNominal')?.addEventListener('click', e => {
       navigator.clipboard.writeText(order.amount)
       e.target.textContent = 'Tersalin!'
       setTimeout(() => e.target.textContent = 'Salin Nominal', 2000)
-    })
-    v.querySelector('#copyAcc')?.addEventListener('click', e => {
-      navigator.clipboard.writeText(bankAcc)
-      e.target.textContent = 'Tersalin!'
-      setTimeout(() => e.target.textContent = 'Salin', 2000)
     })
 
     // Submit Bukti Pembayaran
@@ -593,7 +549,7 @@ async function admin(v) {
   ${pays.map(p => `<tr><td>${tgl(p.created_at)}</td>
   <td><b>${esc(p.customer_name || p.profiles?.name || 'Guest')}</b><br><span class="mut">${esc(p.email || p.profiles?.email || '-')}</span><br><span class="mut">${esc(p.whatsapp || '')}</span></td>
   <td>${esc(p.sender_name || '-')}</td>
-  <td>${p.payment_method === 'qris' ? 'QRIS' : 'Transfer'}${p.has_addon ? '<br><small class="badge">+ Anti Buncit</small>' : ''}</td>
+  <td><span class="badge on">QRIS</span>${p.has_addon ? '<br><small class="badge">+ Anti Buncit</small>' : ''}</td>
   <td><b>${rp(p.amount)}</b></td>
   <td><span class="badge ${p.status}">${p.status}</span></td><td class="acts">
   ${p.proof_path ? `<button class="btn sm ghost" data-a="view" data-path="${esc(p.proof_path)}">Bukti</button>` : '<span class="mut sm">-</span>'}
@@ -603,20 +559,29 @@ async function admin(v) {
   ${users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${tgl(u.created_at)}</td><td><span class="badge ${u.is_active ? 'on' : ''}">${u.is_active ? 'aktif' : 'nonaktif'}</span></td>
   <td><button class="btn sm ghost" data-a="tog" data-uid="${u.id}" data-v="${u.is_active}">${u.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button></td></tr>`).join('')}</table></div></section>
   
-  <section class="card"><h3>Pengaturan Pembayaran & WhatsApp</h3><form id="cf">
+  <section class="card"><h3>Pengaturan Pembayaran QRIS & WhatsApp</h3><form id="cf">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <label>Harga Promo Paket (Rp)<input name="price" type="number" value="${c.price || 129000}" required></label>
       <label>Nomor WhatsApp Admin<input name="whatsapp_number" value="${esc(c.whatsapp_number || '6281234567890')}" placeholder="628xxxxxxxxxx" required></label>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px">
-      <label>Nama Bank<input name="bank_name" value="${esc(c.bank_name || 'BCA')}" required></label>
-      <label>Nomor Rekening<input name="bank_account" value="${esc(c.bank_account || '1234567890')}" required></label>
-      <label>Atas Nama Rekening<input name="bank_holder" value="${esc(c.bank_holder || 'KegelNesia')}" required></label>
+    <div style="margin-top:16px;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:16px">
+      <h4 style="margin:0 0 8px;font-size:1rem">Barcode QRIS Saat Ini</h4>
+      ${c.qris_path ? `
+        <div style="background:#fff;display:inline-block;padding:8px;border:1px solid var(--line);border-radius:8px">
+          <img src="${esc(sb.storage.from('qris').getPublicUrl(c.qris_path).data.publicUrl)}" alt="Barcode QRIS" style="max-width:240px;display:block;border-radius:6px">
+        </div>
+        <p class="mut" style="font-size:0.82rem;margin:8px 0 0">Barcode ini yang akan tampil otomatis di layar pembayaran pembeli.</p>
+      ` : `
+        <div style="background:#fff3cd;color:#856404;border:1px solid #ffeeba;border-radius:8px;padding:12px">
+          ⚠️ <b>Belum ada Barcode QRIS.</b> Silakan unggah gambar barcode QRIS kamu di bawah agar muncul di halaman pembayaran pembeli.
+        </div>
+      `}
+      <label style="margin-top:14px">Unggah / Ganti Gambar Barcode QRIS
+        <input name="qris" type="file" accept="image/*" style="margin-top:4px">
+      </label>
     </div>
-    <div style="margin-top:14px"><p class="mut" style="margin:0 0 6px">QRIS saat ini</p>${c.qris_path ? `<img src="${esc(sb.storage.from('qris').getPublicUrl(c.qris_path).data.publicUrl)}" alt="QRIS" style="max-width:220px;border:1px solid var(--line);border-radius:8px">` : '<p class="err">Belum ada QRIS. Unggah gambar QRIS kamu.</p>'}</div>
-    <label style="margin-top:10px">Ganti gambar QRIS<input name="qris" type="file" accept="image/*"></label>
-    <p id="cerr" class="err"></p>
-    <button class="btn" style="margin-top:10px">Simpan pengaturan</button>
+    <p id="cerr" class="err" style="margin-top:8px"></p>
+    <button class="btn" style="margin-top:12px">Simpan Pengaturan</button>
   </form></section>`
 
   v.onclick = async e => {
@@ -639,10 +604,7 @@ async function admin(v) {
     e.preventDefault(); const fd = new FormData(e.target), f = fd.get('qris'), err = v.querySelector('#cerr')
     const upd = {
       price: +fd.get('price'),
-      whatsapp_number: fd.get('whatsapp_number'),
-      bank_name: fd.get('bank_name'),
-      bank_account: fd.get('bank_account'),
-      bank_holder: fd.get('bank_holder')
+      whatsapp_number: fd.get('whatsapp_number')
     }
     if (f && f.size) {
       if (f.size > 5e6) return (err.textContent = 'Ukuran gambar maksimal 5 MB.')

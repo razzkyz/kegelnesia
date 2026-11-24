@@ -583,7 +583,7 @@ export function renderLanding(st, rp) {
               <span class="text-slate-400 transition-transform group-open:rotate-180">▼</span>
             </summary>
             <p class="text-slate-600 mt-2 text-sm leading-relaxed">
-              Bayar lewat transfer bank atau QRIS. Habis itu kirim bukti transfernya di halaman pembayaran, atau konfirmasi lewat WhatsApp. Akun lo langsung diaktifkan admin setelah bukti diterima.
+              Bayar praktis lewat QRIS dari e-wallet (GoPay, OVO, DANA, ShopeePay) atau m-Banking apa pun. Habis itu kirim bukti bayarnya di halaman pembayaran, atau konfirmasi lewat WhatsApp. Akun lo langsung diaktifkan admin setelah bukti diterima.
             </p>
           </details>
 
