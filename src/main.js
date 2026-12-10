@@ -14,7 +14,7 @@ let cachedCfg = DEFAULT_CFG
 try {
   const saved = localStorage.getItem('kn_cfg')
   if (saved) cachedCfg = { ...DEFAULT_CFG, ...JSON.parse(saved) }
-} catch (_) {}
+} catch (_) { }
 
 let st = { user: null, profile: null, cfg: cachedCfg }, timer = null, loaded = false
 
@@ -28,7 +28,7 @@ async function load() {
     st.profile = st.user ? (await sb.from('profiles').select('*').eq('id', st.user.id).single()).data : null
     if (cfgRes?.data) {
       st.cfg = cfgRes.data
-      try { localStorage.setItem('kn_cfg', JSON.stringify(cfgRes.data)) } catch (_) {}
+      try { localStorage.setItem('kn_cfg', JSON.stringify(cfgRes.data)) } catch (_) { }
     }
   } catch (e) {
     console.warn('Background load failed, using cached settings:', e)
@@ -147,13 +147,13 @@ function auth(v, r) {
 
 async function pay(v) {
   if (st.profile?.is_active) return (location.hash = '/belajar')
-  
+
   const c = st.cfg || {}
   const normalPrice = 499000
   const promoPrice = c.price || 129000
   const bumpPrice = 49000
   const uniqueCode = 100 + Math.floor(Math.random() * 899)
-  
+
   // Cek apakah ada pembayaran pending jika user login
   let p = null
   if (st.user) {
@@ -175,9 +175,15 @@ async function pay(v) {
 
   function renderCheckout() {
     v.innerHTML = `
+    <div class="co-steps">
+      <span class="co-step active">1. Data &amp; Rincian Paket</span>
+      <span>→</span>
+      <span class="co-step">2. Scan QRIS &amp; Upload Bukti</span>
+    </div>
+
     <div class="co-hero">
       <span class="co-pill">Langkah terakhir</span>
-      <h2>Tinggal satu langkah lagi menuju pria yang lebih jantan & percaya diri.</h2>
+      <h2>Tinggal satu langkah lagi menuju pria yang lebih jantan &amp; percaya diri.</h2>
       <p class="co-lead">Tahan lama, keras maksimal, dan bikin pasangan puas itu bukan bawaan lahir, Bro. Itu hasil latihan. Dan latihan lo dimulai dari halaman ini.</p>
     </div>
 
@@ -186,38 +192,39 @@ async function pay(v) {
       <div class="co-main">
         <div class="co-card">
           <h3>Data untuk akun lo</h3>
-          <p class="mut" style="font-size:.88rem;margin:0 0 16px">Tanpa password. Link masuk dan pengingat pesanan dikirim ke email lo.</p>
+          <p class="mut" style="font-size:.88rem;margin:0 0 16px">Tanpa password. Link masuk dan konfirmasi pesanan dikirim ke WhatsApp &amp; email lo.</p>
           
           <form id="orderForm">
             <div class="co-field">
-              <label>Nama Lengkap</label>
-              <input name="name" placeholder="Nama lengkap lo" required value="${esc(st.profile?.name || '')}">
+              <label>Nama Lengkap
+                <input name="name" placeholder="Nama lengkap lo" required value="${esc(st.profile?.name || '')}">
+              </label>
             </div>
             
             <div class="co-field">
-              <label>Nomor WhatsApp</label>
-              <input name="whatsapp" type="tel" placeholder="08xxxxxxxxxx" required>
-              <p class="co-help">Konfirmasi pesanan dikirim ke nomor ini.</p>
+              <label>Nomor WhatsApp Aktif
+                <input name="whatsapp" type="tel" placeholder="08xxxxxxxxxx" required>
+                <span class="co-help">Konfirmasi pesanan &amp; aktivasi akun dikirim ke nomor ini.</span>
+              </label>
             </div>
             
             <div class="co-field">
-              <label>Alamat Email</label>
-              <input name="email" type="email" placeholder="email@gmail.com" required value="${esc(st.user?.email || '')}">
-              <p class="mut" style="font-size:.85rem;margin:8px 0 0">Sudah punya akun? <a href="#/login">Masuk</a></p>
+              <label>Alamat Email
+                <input name="email" type="email" placeholder="email@gmail.com" required value="${esc(st.user?.email || '')}">
+              </label>
+              <p class="mut" style="font-size:.82rem;margin:6px 0 0">Sudah punya akun? <a href="#/login">Masuk di sini</a></p>
             </div>
 
-            <div class="co-field" style="margin-top:20px">
-              <label>Metode pembayaran</label>
-              <div class="method-card active" style="cursor:default;border-color:var(--pri);background:#f2f5fd">
-                <div class="method-info" style="display:flex;align-items:center;gap:12px;width:100%">
-                  <div style="font-size:1.6rem">📱</div>
-                  <div style="flex:1">
-                    <div class="method-title" style="display:flex;align-items:center;gap:8px">
-                      <span>QRIS</span>
-                      <span class="badge on" style="font-size:0.75rem">Scan & Bayar Instan</span>
-                    </div>
-                    <div class="method-desc">Bisa scan dari BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay</div>
+            <div class="co-field" style="margin-top:8px">
+              <label style="margin-bottom:6px">Metode Pembayaran</label>
+              <div class="method-card">
+                <div style="font-size:1.7rem">📱</div>
+                <div style="flex:1">
+                  <div class="method-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span>QRIS Instan</span>
+                    <span class="badge on" style="font-size:0.72rem">Semua Bank &amp; E-Wallet</span>
                   </div>
+                  <div class="method-desc">Scan lewat BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, atau ShopeePay</div>
                 </div>
               </div>
             </div>
@@ -233,12 +240,13 @@ async function pay(v) {
             </div>
 
             <!-- Voucher toggle -->
-            <div style="margin:12px 0">
+            <div>
               <a class="voucher-toggle" id="btnVoucher">Punya kode voucher?</a>
               <div id="voucherRow" class="voucher-row" style="display:none">
-                <input name="voucher" placeholder="Masukkan kode voucher" style="padding:8px 12px">
+                <input id="voucherInput" name="voucher" placeholder="Masukkan kode voucher" style="padding:9px 12px">
                 <button type="button" class="btn sm ghost" id="applyVoucher">Gunakan</button>
               </div>
+              <p id="voucherMsg" class="mut" style="font-size:.8rem;margin:6px 0 0;display:none"></p>
             </div>
 
             <!-- Rincian Biaya -->
@@ -249,7 +257,7 @@ async function pay(v) {
               </div>
               <div class="summary-row">
                 <span>Harga Promo</span>
-                <span style="font-weight:600;color:var(--ink)">${rp(promoPrice)}</span>
+                <span style="font-weight:700;color:var(--ink)">${rp(promoPrice)}</span>
               </div>
               <div class="summary-row" id="rowBump" style="display:none">
                 <span>Program Anti Buncit 28 Hari</span>
@@ -266,11 +274,11 @@ async function pay(v) {
             </div>
 
             <p id="coErr" class="err"></p>
-            <button class="btn btn-checkout" id="submitOrderBtn">Bayar Sekarang &rarr;</button>
+            <button class="btn btn-checkout" id="submitOrderBtn">Lanjut Bayar QRIS (${rp(promoPrice + uniqueCode)}) →</button>
           </form>
 
           <div class="guarantee-wrap">
-            <h4 style="margin:0 0 8px;font-size:1.05rem">Bayangin 4 minggu dari sekarang.</h4>
+            <h4 style="margin:0 0 8px;font-size:1rem">Bayangin 4 minggu dari sekarang.</h4>
             <p class="guarantee-story">Lo yang pegang kendali, bukan refleks tubuh lo. Nggak ada lagi deg-degan sebelum "main", dan pasangan ngerasain sendiri bedanya. Modalnya cuma 5 menit sehari, diam-diam dari HP.</p>
             
             <div class="trust-badges">
@@ -293,12 +301,16 @@ async function pay(v) {
 
       <!-- Kolom Kanan: Rincian Paket & Testimoni -->
       <div class="co-sidebar">
-        <div class="co-card">
+        <div class="co-card pkg-highlight">
+          <div class="pkg-ribbon">
+            <span>🔥 Early Bird Promo</span>
+            <span>Sisa 14 Slot</span>
+          </div>
           <div class="pkg-header">
             <div>
               <div class="pkg-sub">Paket yang lo ambil</div>
               <h3 class="pkg-title">KegelNesia Premium Lifetime</h3>
-              <span class="badge-save">Hemat Rp 370.000</span>
+              <span class="badge-save">Hemat Rp ${(normalPrice - promoPrice).toLocaleString('id-ID')}</span>
             </div>
             <div class="pkg-price-wrap">
               <div class="price-strike">${rp(normalPrice)}</div>
@@ -306,11 +318,11 @@ async function pay(v) {
             </div>
           </div>
           
-          <p class="mut" style="font-size:.88rem;margin-bottom:14px">Akses selamanya, cukup sekali bayar</p>
+          <p class="mut" style="font-size:.86rem;margin-bottom:12px">Akses selamanya, cukup sekali bayar</p>
           
           <ul class="pkg-list">
             <li><span class="chk">✓</span><span>Video latihan 5 menit sehari, bertahap dari pemula sampai ahli</span></li>
-            <li><span class="chk">✓</span><span>AI Mentor 24 jam, privat & rahasia</span></li>
+            <li><span class="chk">✓</span><span>AI Mentor 24 jam, privat &amp; rahasia</span></li>
             <li>
               <span class="chk">✓</span>
               <div>
@@ -389,6 +401,13 @@ async function pay(v) {
       row.style.display = row.style.display === 'none' ? 'flex' : 'none'
     }
 
+    v.querySelector('#applyVoucher').onclick = () => {
+      const code = (v.querySelector('#voucherInput')?.value || '').trim()
+      const msg = v.querySelector('#voucherMsg')
+      msg.style.display = 'block'
+      msg.textContent = code ? `Kode "${code}" tidak aktif. Kamu sudah mendapatkan harga promo terendah (${rp(promoPrice)}).` : 'Masukkan kode voucher terlebih dahulu.'
+    }
+
     function calcTotal() {
       let sub = promoPrice + (hasAddon ? bumpPrice : 0)
       let fee = uniqueCode
@@ -396,7 +415,7 @@ async function pay(v) {
       v.querySelector('#txtFee').textContent = `+ ${rp(fee)}`
       const grandTotal = sub + fee
       v.querySelector('#totalBayar').textContent = rp(grandTotal)
-      v.querySelector('#submitOrderBtn').textContent = `Bayar Sekarang (${rp(grandTotal)})`
+      v.querySelector('#submitOrderBtn').textContent = `Lanjut Bayar QRIS (${rp(grandTotal)}) →`
       return grandTotal
     }
 
@@ -410,12 +429,11 @@ async function pay(v) {
       const email = fd.get('email').trim()
       const finalAmount = calcTotal()
       const btn = v.querySelector('#submitOrderBtn')
-      const err = v.querySelector('#coErr')
 
       btn.disabled = true
       btn.textContent = 'Memproses pesanan...'
 
-      // Auto-signup atau login diam-diam jika belum ada akun
+      // Auto-signup diam-diam jika belum ada akun
       if (!st.user) {
         try {
           const tempPass = 'Kgl_' + Math.random().toString(36).slice(-8) + '!'
@@ -444,7 +462,7 @@ async function pay(v) {
     }
   }
 
-  // Langkah 2: Layar Pembayaran QRIS + Konfirmasi WhatsApp
+  // Langkah 2: Layar Pembayaran QRIS + Upload Bukti Foto + Konfirmasi WhatsApp
   function showPaymentStep(order) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
     const qrUrl = c.qris_path ? sb.storage.from('qris').getPublicUrl(c.qris_path).data.publicUrl : null
@@ -461,53 +479,66 @@ async function pay(v) {
 Mohon diproses untuk pengaktifan akses. Terima kasih!`
 
     v.innerHTML = `
-    <div style="max-width:580px;margin:16px auto">
+    <div class="co-steps">
+      <span class="co-step done">✓ 1. Data &amp; Rincian Paket</span>
+      <span>→</span>
+      <span class="co-step active">2. Scan QRIS &amp; Upload Bukti</span>
+    </div>
+
+    <div style="max-width:580px;margin:0 auto">
       <div class="co-card" style="text-align:center">
-        <span class="badge on" style="font-size:.9rem;padding:6px 14px;margin-bottom:12px;display:inline-block">Pesanan Diterima</span>
-        <h2 style="margin:8px 0">Selesaikan Pembayaran QRIS</h2>
-        <p class="mut" style="font-size:.95rem">Halo <b>${esc(order.name)}</b>, silakan scan barcode QRIS dan bayar sesuai nominal persis berikut:</p>
+        <span class="badge pending" style="font-size:.82rem;padding:6px 14px;margin-bottom:10px">Menunggu Pembayaran</span>
+        <h2 style="margin:6px 0">Scan &amp; Bayar via QRIS</h2>
+        <p class="mut" style="font-size:.92rem">Halo <b>${esc(order.name)}</b>, silakan scan barcode QRIS di bawah dengan nominal persis:</p>
         
-        <div style="background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:18px;margin:18px 0">
-          <span style="font-size:.85rem;color:var(--mut);font-weight:600;display:block">TOTAL YANG HARUS DIBAYAR</span>
-          <div class="big" style="font-size:2.4rem;color:var(--pri2);margin:6px 0">${rp(order.amount)}</div>
-          <button type="button" class="copy-pill" id="copyNominal" data-val="${order.amount}">Salin Nominal</button>
+        <div style="background:#fef2f2;border:2px solid #fecaca;border-radius:16px;padding:18px;margin:16px 0">
+          <span style="font-size:.78rem;color:#991b1b;font-weight:800;display:block;letter-spacing:.05em">TOTAL YANG HARUS DIBAYAR</span>
+          <div class="big" style="font-size:2.3rem;color:#dc2626;margin:6px 0">${rp(order.amount)}</div>
+          <button type="button" class="copy-pill" id="copyNominal" data-val="${order.amount}">📋 Salin Nominal</button>
         </div>
 
-        <div style="background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px">
-          <h4 style="margin:0 0 12px;font-size:1.05rem">Scan Barcode QRIS</h4>
+        <div style="background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px">
+          <h4 style="margin:0 0 12px;font-size:1.05rem">Barcode QRIS Resmi</h4>
           ${qrUrl ? `
-            <div style="background:#fff;padding:12px;border-radius:12px;display:inline-block;border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,0.06)">
-              <img src="${esc(qrUrl)}" alt="Barcode QRIS Pembayaran" style="max-width:280px;width:100%;height:auto;display:block;border-radius:8px">
+            <div style="background:#fff;padding:12px;border-radius:14px;display:inline-block;border:1px solid var(--line);box-shadow:0 6px 18px rgba(15,23,42,.08)">
+              <img src="${esc(qrUrl)}" alt="Barcode QRIS Pembayaran" style="max-width:270px;width:100%;height:auto;display:block;border-radius:8px">
             </div>
-            <div style="margin-top:10px">
+            <div style="margin-top:12px">
               <a href="${esc(qrUrl)}" download="QRIS-KegelNesia.png" target="_blank" class="copy-pill" style="text-decoration:none;display:inline-block">⬇️ Buka / Unduh Barcode</a>
             </div>
-            <p class="mut" style="font-size:.85rem;margin:12px 0 0">
+            <p class="mut" style="font-size:.84rem;margin:12px 0 0">
               Bisa di-scan dari <b>BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay</b>, dll.
             </p>
           ` : `
             <div style="background:#f8fafc;border:2px dashed #cbd5e1;border-radius:14px;padding:24px 16px;margin:8px 0">
               <div style="font-size:2.5rem;margin-bottom:8px">📷</div>
               <p style="font-weight:700;color:#334155;margin:0 0 4px">Barcode QRIS Sedang Disiapkan</p>
-              <p class="mut" style="font-size:0.85rem;margin:0">Admin akan segera menambahkan barcode QRIS di dashboard. Kamu bisa langsung konfirmasi ke admin via tombol WhatsApp di bawah.</p>
+              <p class="mut" style="font-size:0.85rem;margin:0">Admin belum mengunggah barcode QRIS. Silakan konfirmasi langsung via tombol WhatsApp di bawah.</p>
             </div>
           `}
         </div>
 
         <!-- Form Kirim Bukti Pembayaran -->
-        <div style="background:#f9fafb;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;margin-bottom:16px">
-          <h4 style="margin:0 0 6px;font-size:1rem">Sudah bayar? Kirim bukti di sini:</h4>
-          <p class="mut" style="font-size:.84rem;margin:0 0 12px">Akun langsung aktif setelah bukti diperiksa oleh admin.</p>
+        <div style="background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;margin-bottom:16px">
+          <h4 style="margin:0 0 4px;font-size:1.02rem">Sudah transfer? Upload bukti bayar di sini:</h4>
+          <p class="mut" style="font-size:.82rem;margin:0 0 14px">Data atas nama pengirim, nomor WA (<b>${esc(order.whatsapp)}</b>), dan foto bukti akan langsung masuk ke Dashboard Admin untuk dikonfirmasi.</p>
           <form id="proofForm">
-            <input name="sender" placeholder="Nama akun e-wallet / m-banking pengirim" required style="margin-bottom:10px">
-            <input name="file" type="file" accept="image/*" required style="margin-bottom:10px">
-            <p id="proofErr" class="err" style="margin-bottom:8px"></p>
-            <button class="btn" style="width:100%" id="btnSendProof">Kirim Bukti Pembayaran</button>
+            <label>Atas Nama Pengirim (di m-Banking / e-Wallet)
+              <input name="sender" placeholder="Contoh: Budi Santoso" required>
+            </label>
+            <label>Foto / Screenshot Bukti Pembayaran (maks 5 MB)
+              <input id="proofFileInput" name="file" type="file" accept="image/*" required>
+            </label>
+            <div id="proofPreviewBox" style="display:none;text-align:center;background:#fff;padding:10px;border:1px solid var(--line);border-radius:12px">
+              <img id="proofPreviewImg" alt="Preview bukti transfer" style="max-height:200px;max-width:100%;border-radius:8px;margin:0 auto;display:block">
+            </div>
+            <p id="proofErr" class="err"></p>
+            <button class="btn ok" style="width:100%;padding:14px" id="btnSendProof">Kirim Bukti Pembayaran →</button>
           </form>
         </div>
 
-        <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
-          <p class="mut" style="font-size:.88rem;margin:0 0 8px">Mau akun aktif lebih instan? Konfirmasi langsung ke admin:</p>
+        <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:16px">
+          <p class="mut" style="font-size:.86rem;margin:0 0 6px">Butuh bantuan atau mau aktivasi lebih cepat?</p>
           <a class="btn-wa" target="_blank" href="https://api.whatsapp.com/send?phone=${waNum}&text=${encodeURIComponent(waMessage)}">
             <span>💬 Konfirmasi via WhatsApp</span>
           </a>
@@ -518,8 +549,19 @@ Mohon diproses untuk pengaktifan akses. Terima kasih!`
     // Copy Nominal
     v.querySelector('#copyNominal')?.addEventListener('click', e => {
       navigator.clipboard.writeText(order.amount)
-      e.target.textContent = 'Tersalin!'
-      setTimeout(() => e.target.textContent = 'Salin Nominal', 2000)
+      e.target.textContent = '✓ Tersalin!'
+      setTimeout(() => e.target.textContent = '📋 Salin Nominal', 2000)
+    })
+
+    // Preview Foto Bukti
+    v.querySelector('#proofFileInput')?.addEventListener('change', e => {
+      const f = e.target.files?.[0]
+      const box = v.querySelector('#proofPreviewBox')
+      const img = v.querySelector('#proofPreviewImg')
+      if (f && box && img) {
+        img.src = URL.createObjectURL(f)
+        box.style.display = 'block'
+      }
     })
 
     // Submit Bukti Pembayaran
@@ -527,54 +569,95 @@ Mohon diproses untuk pengaktifan akses. Terima kasih!`
     proofForm.onsubmit = async e => {
       e.preventDefault()
       const file = proofForm.file.files[0]
-      const senderName = proofForm.sender.value
+      const senderName = proofForm.sender.value.trim()
       const err = v.querySelector('#proofErr')
       const btn = v.querySelector('#btnSendProof')
+      err.textContent = ''
 
-      if (file && file.size > 5e6) return (err.textContent = 'Ukuran gambar maksimal 5 MB.')
+      if (!file) return (err.textContent = 'Pilih foto bukti pembayaran terlebih dahulu.')
+      if (file.size > 5e6) return (err.textContent = 'Ukuran gambar maksimal 5 MB.')
+
       btn.disabled = true
-      btn.textContent = 'Mengunggah bukti...'
+      btn.textContent = 'Mengunggah foto bukti...'
 
       const userUid = st.user?.id || 'guest-' + Date.now()
       const filePath = `${userUid}/${Date.now()}-${file.name.replace(/[^\w.]/g, '_')}`
 
-      // Upload bukti
-      let uploadSuccess = false
-      try {
-        const up = await sb.storage.from('proofs').upload(filePath, file)
-        if (!up.error) uploadSuccess = true
-      } catch (ex) {
-        console.warn('Storage upload note:', ex)
+      // 1. Upload foto bukti ke bucket 'proofs'
+      const up = await sb.storage.from('proofs').upload(filePath, file)
+      if (up.error) {
+        btn.disabled = false
+        btn.textContent = 'Kirim Bukti Pembayaran →'
+        return (err.textContent = 'Gagal mengunggah foto bukti: ' + up.error.message)
       }
 
-      // Insert ke tabel payments
-      try {
-        await sb.from('payments').insert({
+      // 2. Insert pesanan ke tabel payments
+      btn.textContent = 'Menyimpan data pesanan...'
+      const payload = {
+        user_id: st.user?.id || null,
+        customer_name: order.name,
+        email: order.email,
+        whatsapp: order.whatsapp,
+        amount: order.amount,
+        sender_name: senderName,
+        proof_path: filePath,
+        payment_method: order.method,
+        has_addon: order.hasAddon,
+        status: 'pending'
+      }
+
+      let ins = await sb.from('payments').insert(payload)
+      if (ins.error && String(ins.error.message).includes('column')) {
+        // Fallback jika kolom tambahan guest checkout belum dimigrasi
+        ins = await sb.from('payments').insert({
           user_id: st.user?.id || null,
-          customer_name: order.name,
-          email: order.email,
-          whatsapp: order.whatsapp,
           amount: order.amount,
-          sender_name: senderName,
-          proof_path: uploadSuccess ? filePath : null,
-          payment_method: order.method,
-          has_addon: order.hasAddon,
+          sender_name: `${senderName} (${order.name} | WA: ${order.whatsapp})`,
+          proof_path: filePath,
           status: 'pending'
         })
-      } catch (insertErr) {
-        console.warn('Insert payment note:', insertErr)
       }
 
-      // Tampilkan notifikasi sukses
+      if (ins.error) {
+        btn.disabled = false
+        btn.textContent = 'Kirim Bukti Pembayaran →'
+        return (err.textContent = 'Gagal menyimpan pesanan: ' + ins.error.message)
+      }
+
+      const proofPreviewUrl = URL.createObjectURL(file)
+      const waConfirmDone = `Halo Admin KegelNesia, saya sudah kirim bukti pembayaran QRIS:
+- Nama: ${order.name}
+- Atas Nama Pengirim: ${senderName}
+- WhatsApp: ${order.whatsapp}
+- Email: ${order.email}
+- Total: ${rp(order.amount)}
+
+Mohon dicek & dikonfirmasi ya Admin!`
+
+      // Tampilkan halaman sukses dengan rincian lengkap
       v.innerHTML = `
-      <section class="card auth" style="max-width:540px;margin:32px auto;text-align:center">
-        <div style="font-size:3rem;margin-bottom:8px">🎉</div>
+      <section class="card auth" style="max-width:560px;margin:24px auto;text-align:center">
+        <div style="font-size:3rem;margin-bottom:6px">🎉</div>
         <h2>Bukti Pembayaran Terkirim!</h2>
-        <p>Terima kasih, <b>${esc(order.name)}</b>. Bukti pembayaran sejumlah <b>${rp(order.amount)}</b> sudah kami terima.</p>
-        <p class="mut" style="font-size:.9rem">Akun kamu akan segera diaktifkan. Pengingat dan link masuk dikirimkan ke email <b>${esc(order.email)}</b>.</p>
-        <div style="margin:24px 0">
-          <a class="btn-wa" target="_blank" href="https://api.whatsapp.com/send?phone=${waNum}&text=${encodeURIComponent(waMessage)}">
-            <span>Konfirmasi Langsung via WhatsApp</span>
+        <p>Terima kasih, <b>${esc(order.name)}</b>. Bukti transfer atas nama <b>${esc(senderName)}</b> sejumlah <b>${rp(order.amount)}</b> sudah masuk ke sistem.</p>
+        
+        <div style="background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0;text-align:left;font-size:.88rem;display:grid;gap:6px">
+          <div style="display:flex;justify-content:space-between"><span class="mut">Status:</span><span class="badge pending">Menunggu Konfirmasi Admin</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="mut">Nama Pemesan:</span><b>${esc(order.name)}</b></div>
+          <div style="display:flex;justify-content:space-between"><span class="mut">Atas Nama Pengirim:</span><b>${esc(senderName)}</b></div>
+          <div style="display:flex;justify-content:space-between"><span class="mut">No. WhatsApp:</span><b>${esc(order.whatsapp)}</b></div>
+          <div style="display:flex;justify-content:space-between"><span class="mut">Email:</span><b>${esc(order.email)}</b></div>
+        </div>
+
+        <div style="margin:12px 0">
+          <img src="${proofPreviewUrl}" alt="Bukti Terkirim" style="max-height:180px;border-radius:10px;border:1px solid var(--line);margin:0 auto;display:block">
+        </div>
+
+        <p class="mut" style="font-size:.86rem">Admin akan mengecek foto bukti Anda lalu mengaktifkan akses dan mengirimkan konfirmasi ke WhatsApp/Email.</p>
+
+        <div style="margin:20px 0">
+          <a class="btn-wa" target="_blank" href="https://api.whatsapp.com/send?phone=${waNum}&text=${encodeURIComponent(waConfirmDone)}">
+            <span>💬 Konfirmasi Cepat ke WhatsApp Admin</span>
           </a>
         </div>
         <a class="btn ghost" href="#/">Kembali ke Beranda</a>
@@ -628,6 +711,21 @@ async function admin(v) {
     sb.from('payments').select('*, profiles(name,email)').order('created_at', { ascending: false }),
     sb.from('profiles').select('*').order('created_at', { ascending: false })
   ])
+  const proofPaths = pays.map(p => p.proof_path).filter(Boolean)
+  const proofUrls = {}
+  if (proofPaths.length) {
+    const { data: signedList } = await sb.storage.from('proofs').createSignedUrls(proofPaths, 3600)
+    if (signedList) {
+      for (const item of signedList) {
+        if (item.path && item.signedUrl) proofUrls[item.path] = item.signedUrl
+      }
+    }
+  }
+  const toWaUrl = (raw, msg) => {
+    const clean = String(raw || '').replace(/\D/g, '')
+    const num = clean.startsWith('0') ? '62' + clean.slice(1) : clean
+    return num ? `https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(msg || '')}` : ''
+  }
   const income = pays.filter(p => p.status === 'approved').reduce((a, p) => a + p.amount, 0)
   const c = st.cfg || {}
 
@@ -669,15 +767,43 @@ async function admin(v) {
     </form>
   </section>
 
-  <section class="card"><h3>Pembayaran</h3><div class="tw"><table><tr><th>Tanggal</th><th>Member / Pemesan</th><th>Pengirim</th><th>Metode</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr>
-  ${pays.map(p => `<tr><td>${tgl(p.created_at)}</td>
-  <td><b>${esc(p.customer_name || p.profiles?.name || 'Guest')}</b><br><span class="mut">${esc(p.email || p.profiles?.email || '-')}</span><br><span class="mut">${esc(p.whatsapp || '')}</span></td>
-  <td>${esc(p.sender_name || '-')}</td>
-  <td><span class="badge on">QRIS</span>${p.has_addon ? '<br><small class="badge">+ Anti Buncit</small>' : ''}</td>
-  <td><b>${rp(p.amount)}</b></td>
-  <td><span class="badge ${p.status}">${p.status}</span></td><td class="acts">
-  ${p.proof_path ? `<button class="btn sm ghost" data-a="view" data-path="${esc(p.proof_path)}">Bukti</button>` : '<span class="mut sm">-</span>'}
-  ${p.status === 'pending' ? `<button class="btn sm" data-a="ok" data-id="${p.id}" data-uid="${p.user_id || ''}" data-email="${esc(p.email || '')}">Setujui</button><button class="btn sm bad" data-a="no" data-id="${p.id}">Tolak</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Belum ada pembayaran.</td></tr>'}</table></div></section>
+  <section class="card"><h3>Pembayaran &amp; Konfirmasi</h3><div class="tw"><table>
+  <tr><th>Tanggal</th><th>Pemesan &amp; No. WA</th><th>Atas Nama Pengirim</th><th>Nominal</th><th>Bukti Foto</th><th>Status</th><th>Konfirmasi</th></tr>
+  ${pays.map(p => {
+    const custName = p.customer_name || p.profiles?.name || 'Guest'
+    const custEmail = p.email || p.profiles?.email || '-'
+    const waHref = toWaUrl(p.whatsapp, `Halo ${custName}, pembayaran KegelNesia kamu sebesar ${rp(p.amount)} sudah kami konfirmasi aktif! Silakan login di https://kegelnesia.vercel.app/#/login dengan email ${custEmail}`)
+    const imgUrl = p.proof_path ? (proofUrls[p.proof_path] || '') : ''
+    return `<tr>
+      <td><span style="font-size:.82rem">${tgl(p.created_at)}</span></td>
+      <td>
+        <b>${esc(custName)}</b><br>
+        <span class="mut" style="font-size:.8rem">${esc(custEmail)}</span><br>
+        ${p.whatsapp ? `<a href="${esc(waHref)}" target="_blank" style="font-size:.8rem;font-weight:700;color:#059669;text-decoration:none">💬 ${esc(p.whatsapp)}</a>` : '<span class="mut" style="font-size:.78rem">-</span>'}
+      </td>
+      <td>
+        <b>${esc(p.sender_name || '-')}</b><br>
+        <span class="badge on" style="margin-top:4px">QRIS</span>
+        ${p.has_addon ? '<span class="badge" style="margin-top:4px">+ Anti Buncit</span>' : ''}
+      </td>
+      <td><b>${rp(p.amount)}</b></td>
+      <td>
+        ${imgUrl
+          ? `<img src="${esc(imgUrl)}" alt="Bukti TF" class="proof-thumb" data-a="zoom" data-url="${esc(imgUrl)}" data-name="${esc(custName)}" data-sender="${esc(p.sender_name || '-')}" data-wa="${esc(p.whatsapp || '-')}" data-amt="${rp(p.amount)}">`
+          : (p.proof_path ? `<button class="btn sm ghost" data-a="view" data-path="${esc(p.proof_path)}">Lihat Foto</button>` : '<span class="mut">-</span>')}
+      </td>
+      <td><span class="badge ${p.status}">${p.status === 'pending' ? 'Menunggu' : (p.status === 'approved' ? 'Dikonfirmasi' : 'Ditolak')}</span></td>
+      <td>
+        <div class="acts">
+          ${p.status === 'pending'
+            ? `<button class="btn sm ok" data-a="ok" data-id="${p.id}" data-uid="${p.user_id || ''}" data-email="${esc(p.email || '')}">✓ Setujui</button><button class="btn sm bad" data-a="no" data-id="${p.id}">✕ Tolak</button>`
+            : (p.status === 'rejected'
+              ? `<button class="btn sm ok" data-a="ok" data-id="${p.id}" data-uid="${p.user_id || ''}" data-email="${esc(p.email || '')}">Setujui</button>`
+              : (waHref ? `<a class="btn sm ghost" target="_blank" href="${esc(waHref)}" style="text-decoration:none">Kirim WA</a>` : '<span class="mut" style="font-size:.8rem">Selesai</span>'))}
+        </div>
+      </td>
+    </tr>`
+  }).join('') || '<tr><td colspan="7" style="text-align:center;padding:24px" class="mut">Belum ada pembayaran masuk.</td></tr>'}</table></div></section>
   
   <section class="card"><h3>Member</h3><div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Daftar</th><th>Akses</th><th></th></tr>
   ${users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${tgl(u.created_at)}</td><td><span class="badge ${u.is_active ? 'on' : ''}">${u.is_active ? 'aktif' : 'nonaktif'}</span></td>
@@ -695,6 +821,28 @@ async function admin(v) {
   })
 
   v.onclick = async e => {
+    const zoomImg = e.target.closest('[data-a="zoom"]')
+    if (zoomImg) {
+      const d = zoomImg.dataset
+      const modal = document.createElement('div')
+      modal.className = 'modal-bg'
+      modal.innerHTML = `<div class="modal-box">
+        <img src="${esc(d.url)}" alt="Bukti Transfer">
+        <div style="text-align:left;background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:14px;font-size:.88rem">
+          <div><b>Pemesan:</b> ${esc(d.name)}</div>
+          <div><b>Atas Nama:</b> ${esc(d.sender)}</div>
+          <div><b>WhatsApp:</b> ${esc(d.wa)}</div>
+          <div><b>Nominal:</b> ${esc(d.amt)}</div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center">
+          <a href="${esc(d.url)}" target="_blank" class="btn sm ghost">Buka Tab Baru</a>
+          <button type="button" class="btn sm" id="closeModal">Tutup</button>
+        </div>
+      </div>`
+      modal.onclick = ev => { if (ev.target === modal || ev.target.id === 'closeModal') modal.remove() }
+      document.body.appendChild(modal)
+      return
+    }
     const b = e.target.closest('button[data-a]'); if (!b) return; const d = b.dataset
     if (d.a === 'view') { const { data } = await sb.storage.from('proofs').createSignedUrl(d.path, 300); return data && window.open(data.signedUrl, '_blank') }
     if (d.a === 'ok') {
