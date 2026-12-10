@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import './kegelnesia.css'
+import './landing.css'
 import './style.css'
 import { renderLanding, bindLandingInteractions } from './landing.js'
 
@@ -9,34 +9,104 @@ const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID')
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const tgl = d => new Date(d).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
 
-let st = { user: null, profile: null, cfg: null }, timer = null
+const DEFAULT_CFG = { price: 129000, whatsapp_number: '6281234567890', qris_path: null }
+let cachedCfg = DEFAULT_CFG
+try {
+  const saved = localStorage.getItem('kn_cfg')
+  if (saved) cachedCfg = { ...DEFAULT_CFG, ...JSON.parse(saved) }
+} catch (_) {}
+
+let st = { user: null, profile: null, cfg: cachedCfg }, timer = null, loaded = false
 
 async function load() {
-  const { data: { session } } = await sb.auth.getSession()
-  st.user = session?.user ?? null
-  st.profile = st.user ? (await sb.from('profiles').select('*').eq('id', st.user.id).single()).data : null
-  st.cfg = (await sb.from('settings').select('*').single()).data || {
-    price: 129000,
-    whatsapp_number: '6281234567890',
-    qris_path: null
+  try {
+    const [{ data: { session } }, cfgRes] = await Promise.all([
+      sb.auth.getSession(),
+      sb.from('settings').select('*').single()
+    ])
+    st.user = session?.user ?? null
+    st.profile = st.user ? (await sb.from('profiles').select('*').eq('id', st.user.id).single()).data : null
+    if (cfgRes?.data) {
+      st.cfg = cfgRes.data
+      try { localStorage.setItem('kn_cfg', JSON.stringify(cfgRes.data)) } catch (_) {}
+    }
+  } catch (e) {
+    console.warn('Background load failed, using cached settings:', e)
   }
+  loaded = true
 }
 
-const nav = () => `<header class="nav"><a href="#/" class="logo" style="display:flex;align-items:center;gap:4px;text-decoration:none"><span style="color:#dc2626;font-weight:900;font-size:1.45rem">Kegel</span><span style="color:#0f172a;font-weight:900;font-size:1.45rem">Nesia</span></a><nav>${st.user
-  ? `${st.profile?.role === 'admin' ? '<a href="#/admin">Admin</a>' : ''}<a href="#/belajar">Latihan</a><button id="out" class="link">Keluar</button>`
-  : `<a href="#/login" style="font-weight:700">Masuk</a><a class="btn sm" href="#/bayar" style="background:#dc2626;color:#fff;font-weight:700">Ambil Promo</a>`}</nav></header>`
+const navLinks = () => st.user
+  ? `${st.profile?.role === 'admin' ? '<a class="btn sm" href="#/admin" style="background:#0f172a;color:#fff">Dashboard Admin</a>' : ''}<a href="#/belajar">Latihan</a><button id="out" class="link">Keluar</button>`
+  : `<a href="#/login" style="font-weight:700">Masuk</a><a class="btn sm" href="#/bayar" style="background:#dc2626;color:#fff;font-weight:700">Ambil Promo</a>`
+
+const nav = () => `<header class="nav"><a href="#/" class="logo" style="display:flex;align-items:center;gap:2px;text-decoration:none"><span style="color:#dc2626;font-weight:900;font-size:1.35rem">Kegel</span><span style="color:#0f172a;font-weight:900;font-size:1.35rem">Nesia</span></a><nav id="navLinks">${navLinks()}</nav></header>`
+
+function bindLogout() {
+  document.getElementById('out')?.addEventListener('click', async () => {
+    await sb.auth.signOut()
+    st.user = null
+    st.profile = null
+    location.hash = '/'
+    route()
+  })
+}
+
+let intendedRoute = null
+
+function normalizePathRoute() {
+  const path = location.pathname
+  if (!location.hash && path && path !== '/') {
+    const clean = path.replace(/\/+$/, '') || '/'
+    const map = { '/order': '/bayar', '/masuk': '/login' }
+    const target = map[clean] || clean
+    history.replaceState(null, '', '/#' + target)
+  }
+}
+normalizePathRoute()
 
 async function route() {
   clearInterval(timer)
-  await load()
-  const r = location.hash.slice(1) || '/'
-  // /bayar TIDAK memerlukan login! Langsung bisa checkout dan bayar
-  if (['/belajar', '/admin'].includes(r) && !st.user) return (location.hash = '/login')
+  const raw = location.hash.slice(1) || '/'
+  const r = raw.split('?')[0]
+  const aliases = { '/order': '/bayar', '/masuk': '/login' }
+  const norm = aliases[r] || r
   const pages = { '/': home, '/login': auth, '/register': auth, '/bayar': pay, '/belajar': learn, '/admin': admin }
-  const isHome = r === '/'
-  app.innerHTML = nav() + `<main id="v" class="${isHome ? 'full-width' : ''}"></main>` + (isHome ? '' : '<footer class="foot"><span>© KegelNesia</span><span>Program kebugaran pria, bukan pengganti saran dokter.</span></footer>')
-  document.getElementById('out')?.addEventListener('click', async () => { await sb.auth.signOut(); location.hash = '/'; route() })
-  await (pages[r] || home)(document.getElementById('v'), r)
+  const isHome = !pages[norm] || norm === '/'
+
+  // Render landing page INSTANTLY without blocking on network calls
+  if (isHome) {
+    app.innerHTML = nav() + '<main id="v" class="lp-main"></main>'
+    bindLogout()
+    home(document.getElementById('v'))
+    if (!loaded) {
+      load().then(() => {
+        if ((location.hash.slice(1) || '/') !== '/') return
+        const nl = document.getElementById('navLinks')
+        if (nl) { nl.innerHTML = navLinks(); bindLogout() }
+        const p = st.cfg?.price || 129000
+        const pk = document.getElementById('lpPriceK')
+        const fq = document.getElementById('lpFaqPrice')
+        const fb = document.getElementById('lpFinalBtn')
+        const sp = document.getElementById('lpStickyPrice')
+        if (pk) pk.textContent = Math.floor(p / 1000)
+        if (fq) fq.textContent = rp(p)
+        if (fb) fb.textContent = `Ambil Promo Rp ${p.toLocaleString('id-ID')} Sekarang →`
+        if (sp) sp.innerHTML = `Rp ${p.toLocaleString('id-ID')} <span>499rb</span>`
+      })
+    }
+    return
+  }
+
+  await load()
+  // /bayar TIDAK memerlukan login! Langsung bisa checkout dan bayar
+  if (['/belajar', '/admin'].includes(norm) && !st.user) {
+    intendedRoute = norm
+    return (location.hash = '/login')
+  }
+  app.innerHTML = nav() + '<main id="v" class="app-shell"></main><footer class="foot"><span>© KegelNesia</span><span>Program kebugaran pria, bukan pengganti saran dokter.</span></footer>'
+  bindLogout()
+  await (pages[norm] || home)(document.getElementById('v'), norm)
 }
 window.addEventListener('hashchange', route); route()
 
@@ -47,11 +117,14 @@ function home(v) {
 
 function auth(v, r) {
   const reg = r === '/register'
-  v.innerHTML = `<section class="card auth"><h2>${reg ? 'Buat akun' : 'Masuk'}</h2><form id="f">
+  const forAdmin = intendedRoute === '/admin'
+  v.innerHTML = `<section class="card auth"><h2>${reg ? 'Buat akun' : (forAdmin ? 'Masuk Admin' : 'Masuk')}</h2>
+  ${forAdmin && !reg ? '<p class="mut" style="font-size:.9rem">Masuk menggunakan akun admin untuk mengelola pembayaran &amp; upload QRIS.</p>' : ''}
+  <form id="f">
   ${reg ? '<input name="name" placeholder="Nama Lengkap" required>' : ''}<input name="email" type="email" placeholder="Email" required>
   <input name="password" type="password" minlength="6" placeholder="Password (min. 6 karakter)" required><p id="err" class="err"></p>
   <button class="btn">${reg ? 'Daftar' : 'Masuk'}</button></form>
-  <p class="muted">${reg ? 'Sudah punya akun? <a href="#/login">Masuk</a>' : 'Belum punya akun? <a href="#/bayar">Beli Paket Langsung</a>'}</p></section>`
+  <p class="muted" style="margin-top:12px">${reg ? 'Sudah punya akun? <a href="#/login">Masuk</a>' : 'Belum punya akun? <a href="#/register">Daftar</a> · <a href="#/bayar">Beli Paket</a>'}</p></section>`
   v.querySelector('#f').onsubmit = async e => {
     e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), err = v.querySelector('#err')
     const { data, error } = reg
@@ -59,7 +132,16 @@ function auth(v, r) {
       : await sb.auth.signInWithPassword({ email: d.email, password: d.password })
     if (error) return (err.textContent = error.message)
     if (reg && !data.session) return (err.textContent = 'Cek email kamu untuk konfirmasi, lalu masuk.')
-    location.hash = '/belajar'
+    await load()
+    const next = intendedRoute
+    intendedRoute = null
+    if (next) {
+      location.hash = next
+    } else if (st.profile?.role === 'admin') {
+      location.hash = '/admin'
+    } else {
+      location.hash = '/belajar'
+    }
   }
 }
 
@@ -532,7 +614,16 @@ function learn(v) {
 }
 
 async function admin(v) {
-  if (st.profile?.role !== 'admin') return (v.innerHTML = '<section class="card"><h2>Akses ditolak</h2><p>Halaman ini khusus admin.</p></section>')
+  if (st.profile?.role !== 'admin') {
+    const email = st.user?.email || 'emailkamu@gmail.com'
+    return (v.innerHTML = `<section class="card auth" style="max-width:540px">
+      <h2>Akses ditolak</h2>
+      <p>Akun <b>${esc(email)}</b> belum memiliki hak akses admin.</p>
+      <p class="mut" style="font-size:.9rem">Untuk menjadikan akun ini admin, buka <b>Supabase &rarr; SQL Editor</b> lalu jalankan:</p>
+      <pre style="background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:.82rem">update profiles set role='admin' where email='${esc(email)}';</pre>
+      <button class="btn ghost" style="margin-top:12px" onclick="location.reload()">Muat ulang setelah jalankan SQL</button>
+    </section>`)
+  }
   const [{ data: pays = [] }, { data: users = [] }] = await Promise.all([
     sb.from('payments').select('*, profiles(name,email)').order('created_at', { ascending: false }),
     sb.from('profiles').select('*').order('created_at', { ascending: false })
@@ -540,11 +631,44 @@ async function admin(v) {
   const income = pays.filter(p => p.status === 'approved').reduce((a, p) => a + p.amount, 0)
   const c = st.cfg || {}
 
-  v.innerHTML = `<h2>Dashboard admin</h2><div class="stats">
-  <div class="card"><span class="mut">Pendapatan</span><div class="big">${rp(income)}</div></div>
-  <div class="card"><span class="mut">Menunggu verifikasi</span><div class="big">${pays.filter(p => p.status === 'pending').length}</div></div>
-  <div class="card"><span class="mut">Member aktif</span><div class="big">${users.filter(u => u.is_active).length}/${users.length}</div></div></div>
-  
+  v.innerHTML = `<h2>Dashboard Admin</h2>
+  <div class="stats">
+    <div class="card"><span class="mut">Pendapatan</span><div class="big">${rp(income)}</div></div>
+    <div class="card"><span class="mut">Menunggu verifikasi</span><div class="big">${pays.filter(p => p.status === 'pending').length}</div></div>
+    <div class="card"><span class="mut">Member aktif</span><div class="big">${users.filter(u => u.is_active).length}/${users.length}</div></div>
+  </div>
+
+  <section class="card">
+    <h3>Upload Barcode QRIS &amp; Pengaturan</h3>
+    <form id="cf">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <label>Harga Promo Paket (Rp)<input name="price" type="number" value="${c.price || 129000}" required></label>
+        <label>Nomor WhatsApp Admin<input name="whatsapp_number" value="${esc(c.whatsapp_number || '6281234567890')}" placeholder="628xxxxxxxxxx" required></label>
+      </div>
+      <div style="margin-top:12px;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:16px">
+        <h4 style="margin:0 0 8px;font-size:1rem">Barcode QRIS Saat Ini</h4>
+        <div id="qrPreviewWrap">
+          ${c.qris_path ? `
+            <div style="background:#fff;display:inline-block;padding:8px;border:1px solid var(--line);border-radius:8px">
+              <img id="qrPreviewImg" src="${esc(sb.storage.from('qris').getPublicUrl(c.qris_path).data.publicUrl)}" alt="Barcode QRIS" style="max-width:240px;display:block;border-radius:6px">
+            </div>
+            <p class="mut" style="font-size:0.82rem;margin:8px 0 0">Barcode ini tampil otomatis di layar pembayaran pembeli.</p>
+          ` : `
+            <div style="background:#fff3cd;color:#856404;border:1px solid #ffeeba;border-radius:8px;padding:12px">
+              ⚠️ <b>Belum ada Barcode QRIS.</b> Pilih gambar barcode QRIS di bawah lalu klik <b>Simpan Pengaturan</b>.
+            </div>
+          `}
+        </div>
+        <label style="margin-top:14px">Unggah / Ganti Gambar Barcode QRIS (PNG/JPG/WEBP, maks 5 MB)
+          <input id="qrisInput" name="qris" type="file" accept="image/*" style="margin-top:4px">
+        </label>
+      </div>
+      <p id="cerr" class="err"></p>
+      <p id="cok" style="color:var(--ok);font-weight:600;margin:0"></p>
+      <button class="btn" id="saveCfgBtn">Simpan Pengaturan &amp; QRIS</button>
+    </form>
+  </section>
+
   <section class="card"><h3>Pembayaran</h3><div class="tw"><table><tr><th>Tanggal</th><th>Member / Pemesan</th><th>Pengirim</th><th>Metode</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr>
   ${pays.map(p => `<tr><td>${tgl(p.created_at)}</td>
   <td><b>${esc(p.customer_name || p.profiles?.name || 'Guest')}</b><br><span class="mut">${esc(p.email || p.profiles?.email || '-')}</span><br><span class="mut">${esc(p.whatsapp || '')}</span></td>
@@ -557,32 +681,18 @@ async function admin(v) {
   
   <section class="card"><h3>Member</h3><div class="tw"><table><tr><th>Nama</th><th>Email</th><th>Daftar</th><th>Akses</th><th></th></tr>
   ${users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${tgl(u.created_at)}</td><td><span class="badge ${u.is_active ? 'on' : ''}">${u.is_active ? 'aktif' : 'nonaktif'}</span></td>
-  <td><button class="btn sm ghost" data-a="tog" data-uid="${u.id}" data-v="${u.is_active}">${u.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button></td></tr>`).join('')}</table></div></section>
-  
-  <section class="card"><h3>Pengaturan Pembayaran QRIS & WhatsApp</h3><form id="cf">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <label>Harga Promo Paket (Rp)<input name="price" type="number" value="${c.price || 129000}" required></label>
-      <label>Nomor WhatsApp Admin<input name="whatsapp_number" value="${esc(c.whatsapp_number || '6281234567890')}" placeholder="628xxxxxxxxxx" required></label>
-    </div>
-    <div style="margin-top:16px;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:16px">
-      <h4 style="margin:0 0 8px;font-size:1rem">Barcode QRIS Saat Ini</h4>
-      ${c.qris_path ? `
-        <div style="background:#fff;display:inline-block;padding:8px;border:1px solid var(--line);border-radius:8px">
-          <img src="${esc(sb.storage.from('qris').getPublicUrl(c.qris_path).data.publicUrl)}" alt="Barcode QRIS" style="max-width:240px;display:block;border-radius:6px">
-        </div>
-        <p class="mut" style="font-size:0.82rem;margin:8px 0 0">Barcode ini yang akan tampil otomatis di layar pembayaran pembeli.</p>
-      ` : `
-        <div style="background:#fff3cd;color:#856404;border:1px solid #ffeeba;border-radius:8px;padding:12px">
-          ⚠️ <b>Belum ada Barcode QRIS.</b> Silakan unggah gambar barcode QRIS kamu di bawah agar muncul di halaman pembayaran pembeli.
-        </div>
-      `}
-      <label style="margin-top:14px">Unggah / Ganti Gambar Barcode QRIS
-        <input name="qris" type="file" accept="image/*" style="margin-top:4px">
-      </label>
-    </div>
-    <p id="cerr" class="err" style="margin-top:8px"></p>
-    <button class="btn" style="margin-top:12px">Simpan Pengaturan</button>
-  </form></section>`
+  <td><button class="btn sm ghost" data-a="tog" data-uid="${u.id}" data-v="${u.is_active}">${u.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button></td></tr>`).join('')}</table></div></section>`
+
+  v.querySelector('#qrisInput')?.addEventListener('change', e => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    v.querySelector('#qrPreviewWrap').innerHTML = `
+      <div style="background:#fff;display:inline-block;padding:8px;border:1px solid var(--line);border-radius:8px">
+        <img src="${url}" alt="Preview QRIS" style="max-width:240px;display:block;border-radius:6px">
+      </div>
+      <p class="mut" style="font-size:0.82rem;margin:8px 0 0">Preview gambar baru. Klik <b>Simpan Pengaturan &amp; QRIS</b> untuk menerapkan.</p>`
+  })
 
   v.onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return; const d = b.dataset
@@ -597,24 +707,49 @@ async function admin(v) {
     }
     if (d.a === 'no') await sb.from('payments').update({ status: 'rejected' }).eq('id', d.id)
     if (d.a === 'tog') await sb.from('profiles').update({ is_active: d.v !== 'true' }).eq('id', d.uid)
+    await load()
     route()
   }
 
   v.querySelector('#cf').onsubmit = async e => {
-    e.preventDefault(); const fd = new FormData(e.target), f = fd.get('qris'), err = v.querySelector('#cerr')
+    e.preventDefault()
+    const fd = new FormData(e.target), f = fd.get('qris'), err = v.querySelector('#cerr'), ok = v.querySelector('#cok'), btn = v.querySelector('#saveCfgBtn')
+    err.textContent = ''
+    ok.textContent = ''
+    btn.disabled = true
+    btn.textContent = 'Menyimpan...'
+
     const upd = {
       price: +fd.get('price'),
       whatsapp_number: fd.get('whatsapp_number')
     }
     if (f && f.size) {
-      if (f.size > 5e6) return (err.textContent = 'Ukuran gambar maksimal 5 MB.')
+      if (f.size > 5e6) {
+        btn.disabled = false
+        btn.textContent = 'Simpan Pengaturan & QRIS'
+        return (err.textContent = 'Ukuran gambar maksimal 5 MB.')
+      }
       const path = `qris-${Date.now()}.${(f.name.split('.').pop() || 'png').replace(/\W/g, '')}`
       const up = await sb.storage.from('qris').upload(path, f)
-      if (up.error) return (err.textContent = up.error.message)
+      if (up.error) {
+        btn.disabled = false
+        btn.textContent = 'Simpan Pengaturan & QRIS'
+        return (err.textContent = up.error.message)
+      }
       upd.qris_path = path
     }
-    const r = await sb.from('settings').update(upd).eq('id', 1)
+    let r = await sb.from('settings').update(upd).eq('id', 1)
+    if (r.error && String(r.error.message).includes('whatsapp_number')) {
+      const fallbackUpd = { price: upd.price }
+      if (upd.qris_path) fallbackUpd.qris_path = upd.qris_path
+      r = await sb.from('settings').update(fallbackUpd).eq('id', 1)
+    }
+    btn.disabled = false
+    btn.textContent = 'Simpan Pengaturan & QRIS'
     if (r.error) return (err.textContent = r.error.message)
-    route()
+    await load()
+    await admin(v)
+    const okEl = v.querySelector('#cok')
+    if (okEl) okEl.textContent = '✅ Pengaturan & Barcode QRIS berhasil disimpan!'
   }
 }

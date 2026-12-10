@@ -1,351 +1,286 @@
-// Landing page persis seperti kegelnesia.web.app
+// Landing page rapi, responsif, & ringan seperti kegelnesia.web.app
 export function renderLanding(st, rp) {
   const price = st.cfg?.price || 129000
+  const priceFormatted = price.toLocaleString('id-ID')
+  const priceK = Math.floor(price / 1000)
 
   return `
-  <div class="min-h-screen bg-slate-50 text-slate-900 font-sans pb-24 md:pb-12">
-    
+  <div class="lp">
     <!-- Top Announcement Banner -->
-    <div class="bg-gradient-to-r from-red-600 via-orange-600 to-red-600 text-white text-center py-2.5 px-4 text-xs md:text-sm font-bold tracking-wide shadow-md">
-      <span>🔥 PROMO LAUNCHING: Diskon 80% Khusus 100 Orang Pertama!</span>
+    <div class="lp-banner">
+      🔥 PROMO LAUNCHING: Diskon 80% Khusus 100 Orang Pertama!
     </div>
 
     <!-- Hero Section -->
-    <section class="relative overflow-hidden bg-slate-900 rounded-b-[2.5rem] md:rounded-b-[3.5rem] shadow-2xl border-b border-slate-800 text-white pt-10 pb-16 md:pt-16 md:pb-24">
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800 via-slate-900 to-slate-950 opacity-80 pointer-events-none"></div>
-      
-      <div class="container mx-auto px-4 relative z-10 max-w-6xl">
-        <div class="grid md:grid-cols-2 gap-10 md:gap-14 items-center">
-          
-          <!-- Hero Left Column -->
-          <div class="space-y-6 text-center md:text-left">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-red-500/20 text-red-400 rounded-full text-xs md:text-sm font-bold border border-red-500/30">
-              <span>★</span>
-              <span>Rahasia Stamina Pria</span>
-            </div>
+    <section class="lp-hero">
+      <div class="lp-wrap lp-hero-grid">
+        <div class="lp-hero-left">
+          <div class="lp-pill-red">
+            <span>★</span>
+            <span>Rahasia Stamina Pria</span>
+          </div>
 
-            <h1 class="text-3xl sm:text-4xl md:text-6xl font-black leading-tight tracking-tight">
-              Satu Latihan Ini Buat Kamu <br>
-              <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-400 to-yellow-400">
-                Kuat Beronde-ronde
-              </span>
-            </h1>
+          <h1 class="lp-hero-h1">
+            Satu Latihan Ini Buat Kamu<br>
+            <span class="lp-grad-text">Kuat Beronde-ronde</span>
+          </h1>
 
-            <p class="text-base sm:text-lg text-slate-300 max-w-lg mx-auto md:mx-0 font-medium leading-relaxed">
-              Gak perlu obat kuat yang bikin jantung berdebar. Cukup 5 menit sehari latih otot PC, durasi nambah berkali-kali lipat secara alami & permanen.
-            </p>
+          <p class="lp-hero-lead">
+            Gak perlu obat kuat yang bikin jantung berdebar. Cukup 5 menit sehari latih otot PC, durasi nambah berkali-kali lipat secara alami &amp; permanen.
+          </p>
 
-            <!-- CTA Buttons -->
-            <div class="flex flex-col sm:flex-row gap-3 pt-2 justify-center md:justify-start">
-              <a href="#/bayar" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-extrabold text-lg rounded-2xl shadow-xl shadow-red-900/30 transition-all hover:scale-[1.02] text-center">
-                <span>Mulai Sekarang →</span>
-              </a>
-              <a href="#/login" class="inline-flex items-center justify-center gap-2 px-6 py-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-base rounded-2xl border border-slate-700 transition-all text-center">
-                <span>Sudah Punya Akun</span>
-              </a>
-            </div>
+          <div class="lp-cta-row">
+            <a href="#/bayar" class="lp-btn-primary">Mulai Sekarang →</a>
+            <a href="#/login" class="lp-btn-secondary">Sudah Punya Akun</a>
+          </div>
 
-            <div class="space-y-3 pt-2 text-xs md:text-sm text-slate-400">
-              <div class="flex items-center justify-center md:justify-start gap-2">
-                <span class="text-emerald-400 font-bold">⚡</span>
-                <span>Sekali bayar · Akses selamanya · Garansi uang kembali</span>
-              </div>
-              <div>
-                <a href="#detail-program" class="text-slate-400 underline underline-offset-4 hover:text-white transition-colors cursor-pointer">
-                  Lihat dulu detail programnya ↓
-                </a>
-              </div>
-            </div>
-
-            <!-- Quiz Banner Card -->
-            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 text-left backdrop-blur-sm mt-6">
-              <div class="flex items-center justify-between gap-4">
-                <div>
-                  <span class="block font-bold text-white text-sm md:text-base">Otot PC kamu kuat atau lemah?</span>
-                  <span class="block text-xs md:text-sm text-slate-400">Cek dengan panduan 60 detik. Gratis.</span>
-                </div>
-                <a href="#/bayar" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs md:text-sm font-bold rounded-xl transition-colors shrink-0">
-                  Cek Sekarang →
-                </a>
-              </div>
-            </div>
-
-            <!-- Social proof member count -->
-            <div class="flex items-center justify-center md:justify-start gap-3 pt-2">
-              <div class="flex -space-x-2">
-                <div class="w-8 h-8 rounded-full bg-blue-600 border-2 border-slate-900 flex items-center justify-center text-xs font-bold text-white">R</div>
-                <div class="w-8 h-8 rounded-full bg-emerald-600 border-2 border-slate-900 flex items-center justify-center text-xs font-bold text-white">A</div>
-                <div class="w-8 h-8 rounded-full bg-amber-600 border-2 border-slate-900 flex items-center justify-center text-xs font-bold text-white">D</div>
-                <div class="w-8 h-8 rounded-full bg-purple-600 border-2 border-slate-900 flex items-center justify-center text-xs font-bold text-white">B</div>
-              </div>
-              <div class="text-xs md:text-sm text-slate-300">
-                Bergabung dengan <b class="text-white">12,450+ Pria</b> lainnya
-              </div>
+          <div class="lp-trust-meta">
+            <div>⚡ Sekali bayar · Akses selamanya · Garansi uang kembali</div>
+            <div>
+              <button type="button" id="btnScrollDetail" class="lp-scroll-link">
+                Lihat dulu detail programnya ↓
+              </button>
             </div>
           </div>
 
-          <!-- Hero Right Column (Video Poster) -->
-          <div class="relative flex justify-center">
-            <div class="relative w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-slate-700 bg-slate-950 aspect-[4/5]">
-              <img src="/lp/hero-demo-poster.webp" alt="Visualisasi Latihan Kegel" class="w-full h-full object-cover">
-              
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
-              
-              <div class="absolute bottom-5 left-5 right-5 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-4 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center font-black text-lg">
-                  ▶
-                </div>
+          <div class="lp-quiz-box">
+            <div>
+              <div class="lp-quiz-title">Otot PC kamu kuat atau lemah?</div>
+              <div class="lp-quiz-sub">Cek dengan panduan 60 detik. Gratis.</div>
+            </div>
+            <a href="#/bayar" class="lp-quiz-btn">Cek Sekarang →</a>
+          </div>
+
+          <div class="lp-social">
+            <div class="lp-avatars">
+              <div class="lp-avatar lp-av-blue">R</div>
+              <div class="lp-avatar lp-av-green">A</div>
+              <div class="lp-avatar lp-av-amber">D</div>
+              <div class="lp-avatar lp-av-purple">B</div>
+            </div>
+            <span>Bergabung dengan <b style="color:#fff">12,450+ Pria</b> lainnya</span>
+          </div>
+        </div>
+
+        <div class="lp-hero-right">
+          <div class="lp-phone-frame">
+            <div class="lp-phone-screen">
+              <img src="/lp/hero-demo-poster.webp" alt="Visualisasi Latihan Kegel" width="640" height="1386" fetchpriority="high" decoding="async">
+              <div class="lp-phone-badge">
+                <div class="lp-phone-play">▶</div>
                 <div>
-                  <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">Target Latihan</div>
-                  <div class="text-base font-extrabold text-white">Durasi Tanpa Batas</div>
+                  <div class="lp-phone-badge-kicker">Target Latihan</div>
+                  <div class="lp-phone-badge-title">Durasi Tanpa Batas</div>
                 </div>
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </section>
 
     <!-- Logos / Social Proof Citations -->
-    <section class="border-y border-slate-200 bg-white/70 backdrop-blur-sm py-6 relative z-20">
-      <div class="container mx-auto px-4 text-center">
-        <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
-          Metode Ilmiah Yang Didukung Oleh Riset
-        </div>
-        <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-12 text-slate-600 font-bold text-sm sm:text-base">
-          <div class="flex items-center gap-2"><span>📰</span> Urologi Daily</div>
-          <div class="flex items-center gap-2"><span>🩺</span> Men's Health Journal</div>
-          <div class="flex items-center gap-2"><span>🏆</span> Top Fitness App</div>
-        </div>
+    <section class="lp-logos">
+      <div class="lp-logos-kicker">Metode Ilmiah Yang Didukung Oleh Riset</div>
+      <div class="lp-logos-list">
+        <div>📰 Urologi Daily</div>
+        <div>🩺 Men's Health Journal</div>
+        <div>🏆 Top Fitness App</div>
       </div>
     </section>
 
     <!-- Section: Masih Butuh Bukti Visual? -->
-    <section class="container mx-auto px-4 py-12 md:py-16 text-center" id="detail-program">
-      <div class="max-w-3xl mx-auto space-y-4 mb-8">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900">
-          Masih Butuh Bukti Visual?
-        </h2>
-        <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
-          Jangan cuma dibayangin. Lihat bedanya antara otot yang <strong class="text-red-500 font-bold">loyo</strong> dan otot yang <strong class="text-emerald-600 font-bold">terlatih</strong>. Ini bukan sulap, ini mekanik tubuh.
-        </p>
-      </div>
+    <section class="lp-sec" id="detail-program">
+      <div class="lp-wrap" style="text-align:center">
+        <div class="lp-head">
+          <h2 class="lp-h2">Masih Butuh Bukti Visual?</h2>
+          <p class="lp-sub">
+            Jangan cuma dibayangin. Lihat bedanya antara otot yang <strong style="color:#dc2626">loyo</strong> dan otot yang <strong style="color:#059669">terlatih</strong>. Ini bukan sulap, ini mekanik tubuh.
+          </p>
+        </div>
 
-      <!-- Tab Switcher -->
-      <div class="inline-flex bg-slate-200/80 p-1.5 rounded-2xl mb-8 gap-1">
-        <button id="btnTabVisual1" class="px-5 py-2.5 rounded-xl font-bold text-sm transition-all bg-white text-slate-900 shadow-sm">
-          Perbandingan Otot
-        </button>
-        <button id="btnTabVisual2" class="px-5 py-2.5 rounded-xl font-bold text-sm transition-all text-slate-600 hover:text-slate-900">
-          Mekanisme Kontraksi
-        </button>
-      </div>
+        <div class="lp-tabs">
+          <button type="button" id="btnTabVisual1" class="lp-tab-btn active">Perbandingan Otot</button>
+          <button type="button" id="btnTabVisual2" class="lp-tab-btn">Mekanisme Kontraksi</button>
+        </div>
 
-      <!-- Visual Display Box -->
-      <div class="max-w-2xl mx-auto rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white p-3">
-        <img id="imgVisualProof" src="/lp/bukti-visual-1.webp" alt="Visualisasi Kekuatan Otot Panggul" class="w-full h-auto rounded-2xl object-cover">
-        <p class="text-sm text-slate-500 mt-4 italic font-medium">
-          Visualisasi: Bagaimana otot PC menahan aliran darah dan mengontrol ejakulasi.
-        </p>
+        <div class="lp-visual-card">
+          <img id="imgVisualProof" src="/lp/bukti-visual-1.webp" alt="Visualisasi Kekuatan Otot Panggul" width="1280" height="698" loading="lazy" decoding="async">
+          <p class="lp-visual-caption">
+            Visualisasi: Bagaimana otot PC menahan aliran darah dan mengontrol ejakulasi.
+          </p>
+        </div>
       </div>
     </section>
 
     <!-- Section: Tanda Otot PC Lemah -->
-    <section class="container mx-auto px-4 py-12">
-      <div class="text-center mb-10 max-w-2xl mx-auto">
-        <div class="inline-block px-3 py-1 bg-red-100 text-red-600 font-bold text-xs uppercase tracking-wider rounded-full mb-3">Tanda-Tanda Otot Loyo</div>
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900">
-          "Ah nggak kok, saya masih kuat."
-        </h2>
-        <p class="text-slate-600 text-sm sm:text-base mt-2">Coba cek 3 tanda di bawah ini, apakah sering lo rasakan diam-diam?</p>
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-        
-        <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <div class="w-12 h-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center font-bold text-xl mb-4">⏱️</div>
-          <h3 class="text-xl font-bold text-slate-900 mb-2">Durasi Iklan YouTube</h3>
-          <p class="text-slate-600 leading-relaxed text-sm">
-            Baru mulai udah pengen selesai, belum apa-apa udah "Skip Ad". Pasangan baru mau panas, lo udah minta ampun.
-          </p>
+    <section class="lp-sec">
+      <div class="lp-wrap">
+        <div class="lp-head">
+          <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:#fee2e2;color:#dc2626;font-size:0.74rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px">
+            Tanda-Tanda Otot Loyo
+          </span>
+          <h2 class="lp-h2">"Ah nggak kok, saya masih kuat."</h2>
+          <p class="lp-sub">Coba cek 3 tanda di bawah ini, apakah sering lo rasakan diam-diam?</p>
         </div>
 
-        <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center font-bold text-xl mb-4">🩹</div>
-          <h3 class="text-xl font-bold text-slate-900 mb-2">Lembek Kayak Tahu</h3>
-          <p class="text-slate-600 leading-relaxed text-sm">
-            Niat hati mau 'tempur', tapi senjata cuma setengah keras. Kadang malah mogok di tengah jalan. Memalukan.
-          </p>
+        <div class="lp-grid-3">
+          <div class="lp-card">
+            <div class="lp-icon-box lp-ic-red">⏱️</div>
+            <h3>Durasi Iklan YouTube</h3>
+            <p>Baru mulai udah pengen selesai, belum apa-apa udah "Skip Ad". Pasangan baru mau panas, lo udah minta ampun.</p>
+          </div>
+          <div class="lp-card">
+            <div class="lp-icon-box lp-ic-amber">🩹</div>
+            <h3>Lembek Kayak Tahu</h3>
+            <p>Niat hati mau 'tempur', tapi senjata cuma setengah keras. Kadang malah mogok di tengah jalan. Memalukan.</p>
+          </div>
+          <div class="lp-card">
+            <div class="lp-icon-box lp-ic-blue">🚽</div>
+            <h3>Beser Kayak Kakek-kakek</h3>
+            <p>Dikit-dikit ke WC. Batuk dikit, 'cepu' keluar di celana. Otot panggulmu lemah, Bro. Kencangin lagi.</p>
+          </div>
         </div>
-
-        <div class="bg-white p-7 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center font-bold text-xl mb-4">🚽</div>
-          <h3 class="text-xl font-bold text-slate-900 mb-2">Beser Kayak Kakek-kakek</h3>
-          <p class="text-slate-600 leading-relaxed text-sm">
-            Dikit-dikit ke WC. Batuk dikit, 'cepu' keluar di celana. Otot panggulmu lemah, Bro. Kencangin lagi.
-          </p>
-        </div>
-
       </div>
     </section>
 
-    <!-- Section: Kenapa Harus Capek Latihan Kalau Ada Obat? -->
-    <section class="container mx-auto px-4 py-12 md:py-16">
-      <div class="max-w-4xl mx-auto bg-slate-900 text-white rounded-3xl p-6 sm:p-10 md:p-12 shadow-2xl border border-slate-800">
-        <div class="text-center mb-8 space-y-3">
-          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white">
-            Kenapa Harus Capek Latihan Kalau Ada Obat?
-          </h2>
-          <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
-            Simple. Karena lo mau hasil permanen dan aman, bukan hasil instan yang bikin ginjal lo jebol. Lihat bedanya.
-          </p>
-        </div>
+    <!-- Section: Perbandingan Obat vs KegelNesia -->
+    <section class="lp-sec">
+      <div class="lp-wrap lp-wrap-md">
+        <div class="lp-dark-box">
+          <div class="lp-head" style="margin-bottom:18px">
+            <h2 class="lp-h2">Kenapa Harus Capek Latihan Kalau Ada Obat?</h2>
+            <p class="lp-sub">Simple. Karena lo mau hasil permanen dan aman, bukan hasil instan yang bikin ginjal lo jebol. Lihat bedanya.</p>
+          </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm md:text-base border-collapse">
-            <thead>
-              <tr class="border-b border-slate-700 text-slate-400 text-xs uppercase tracking-wider">
-                <th class="py-4 px-3 sm:px-4">Perbandingan</th>
-                <th class="py-4 px-3 sm:px-4 text-red-400">Obat Kuat / Oles</th>
-                <th class="py-4 px-3 sm:px-4 text-emerald-400 font-bold bg-white/5 rounded-t-xl">KegelNesia (Latihan)</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-              <tr>
-                <td class="py-4 px-3 sm:px-4 font-semibold text-slate-300">Efek Samping</td>
-                <td class="py-4 px-3 sm:px-4 text-red-300">Jantung Berdebar, muka merah, pusing</td>
-                <td class="py-4 px-3 sm:px-4 text-emerald-400 font-bold bg-white/5">✓ 100% Aman & Sehat</td>
-              </tr>
-              <tr>
-                <td class="py-4 px-3 sm:px-4 font-semibold text-slate-300">Durasi Hasil</td>
-                <td class="py-4 px-3 sm:px-4 text-slate-400">2-3 Jam Saja (Besok loyo lagi)</td>
-                <td class="py-4 px-3 sm:px-4 text-emerald-400 font-bold bg-white/5">✓ Permanen (Seumur Hidup)</td>
-              </tr>
-              <tr>
-                <td class="py-4 px-3 sm:px-4 font-semibold text-slate-300">Biaya</td>
-                <td class="py-4 px-3 sm:px-4 text-slate-400">Beli terus tiap mau main</td>
-                <td class="py-4 px-3 sm:px-4 text-emerald-400 font-bold bg-white/5">✓ Sekali Bayar (Hemat Jutaan)</td>
-              </tr>
-              <tr>
-                <td class="py-4 px-3 sm:px-4 font-semibold text-slate-300">Kontrol Ejakulasi</td>
-                <td class="py-4 px-3 sm:px-4 text-slate-400">Kebal / Mati rasa palsu</td>
-                <td class="py-4 px-3 sm:px-4 text-emerald-400 font-bold bg-white/5 rounded-b-xl">✓ Kontrol Penuh Otot PC</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          <div class="lp-cmp-wrap">
+            <table class="lp-cmp-table">
+              <thead>
+                <tr>
+                  <th>Perbandingan</th>
+                  <th class="col-bad">Obat Kuat / Oles</th>
+                  <th class="col-good">KegelNesia (Latihan)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Efek Samping</td>
+                  <td class="col-bad">Jantung berdebar, muka merah, pusing</td>
+                  <td class="col-good">✓ 100% Aman &amp; Sehat</td>
+                </tr>
+                <tr>
+                  <td>Durasi Hasil</td>
+                  <td class="col-bad">2–3 jam saja (besok loyo lagi)</td>
+                  <td class="col-good">✓ Permanen (Seumur Hidup)</td>
+                </tr>
+                <tr>
+                  <td>Biaya</td>
+                  <td class="col-bad">Beli terus tiap mau main</td>
+                  <td class="col-good">✓ Sekali Bayar (Hemat Jutaan)</td>
+                </tr>
+                <tr>
+                  <td>Kontrol Ejakulasi</td>
+                  <td class="col-bad">Kebal / mati rasa palsu</td>
+                  <td class="col-good">✓ Kontrol Penuh Otot PC</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-        <div class="mt-8 text-center">
-          <a href="#/bayar" class="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl transition-all shadow-lg text-sm sm:text-base">
-            Pilih Cara Sehat & Permanen →
-          </a>
+          <div style="text-align:center">
+            <a href="#/bayar" class="lp-btn-emerald">Pilih Cara Sehat &amp; Permanen →</a>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Section: Ini Bukan Senam Ibu Hamil. Ini Bengkel Jantan -->
-    <section class="bg-white py-14 relative overflow-hidden">
-      <div class="container mx-auto px-4 max-w-5xl">
-        <div class="grid md:grid-cols-2 gap-10 items-center">
-          <div class="space-y-6">
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-              Ini Bukan Senam Ibu Hamil. <br>
-              <span class="text-red-600">Ini Bengkel Jantan.</span>
+    <section class="lp-sec-white">
+      <div class="lp-wrap">
+        <div class="lp-grid-2">
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <h2 class="lp-h2">
+              Ini Bukan Senam Ibu Hamil.<br>
+              <span style="color:#dc2626">Ini Bengkel Jantan.</span>
             </h2>
-            <p class="text-slate-600 leading-relaxed text-base">
+            <p style="font-size:1rem;line-height:1.65;color:#475569">
               Kegel bukan cuma buat wanita pasca lahiran. Itu mitos. Kegel adalah satu-satunya cara ilmiah buat bikin otot PC (Pubococcygeus) kamu sekeras baja.
             </p>
-            <div class="space-y-4">
-              <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold shrink-0">✓</span>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="lp-check-card">
+                <div class="lp-check-circle">✓</div>
                 <div>
-                  <h4 class="font-bold text-slate-900 text-base">Kontrol Penuh</h4>
-                  <p class="text-slate-600 text-sm mt-0.5">Lo yang nentuin kapan harus 'keluar', bukan refleks tubuh lo.</p>
+                  <h4>Kontrol Penuh</h4>
+                  <p>Lo yang nentuin kapan harus 'keluar', bukan refleks tubuh lo.</p>
                 </div>
               </div>
-              <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold shrink-0">✓</span>
+              <div class="lp-check-card">
+                <div class="lp-check-circle">✓</div>
                 <div>
-                  <h4 class="font-bold text-slate-900 text-base">Aliran Darah Lancar</h4>
-                  <p class="text-slate-600 text-sm mt-0.5">Lebih banyak darah ke 'tongkat' = Ukuran maksimal & keras maksimal.</p>
+                  <h4>Aliran Darah Lancar</h4>
+                  <p>Lebih banyak darah ke 'tongkat' = Ukuran maksimal &amp; keras maksimal.</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Riset Stats Box -->
-          <div class="bg-slate-900 text-white p-8 rounded-3xl space-y-6 border border-slate-800 shadow-xl">
-            <h3 class="text-xl font-bold text-slate-200 border-b border-slate-800 pb-4">Apa Kata Riset? (Bukan Kata Dukun)</h3>
-            <div class="space-y-5">
-              <div>
-                <div class="text-3xl font-black text-red-500">80%</div>
-                <p class="text-slate-300 text-sm mt-1">Peningkatan durasi seks pada pria yang rutin Kegel selama 8 minggu.</p>
-              </div>
-              <div>
-                <div class="text-3xl font-black text-orange-400">75%</div>
-                <p class="text-slate-300 text-sm mt-1">Pria dengan ED ringan sembuh total tanpa obat-obatan kimia.</p>
-              </div>
-              <div>
-                <div class="text-3xl font-black text-emerald-400">100%</div>
-                <p class="text-slate-300 text-sm mt-1">Aman dari efek samping jantung berdebar atau muka merah.</p>
-              </div>
+          <div class="lp-stats-card">
+            <h3>Apa Kata Riset? (Bukan Kata Dukun)</h3>
+            <div class="lp-stat-item">
+              <div class="lp-stat-num" style="color:#f87171">80%</div>
+              <p class="lp-stat-desc">Peningkatan durasi seks pada pria yang rutin Kegel selama 8 minggu.</p>
+            </div>
+            <div class="lp-stat-item">
+              <div class="lp-stat-num" style="color:#fb923c">75%</div>
+              <p class="lp-stat-desc">Pria dengan ED ringan sembuh total tanpa obat-obatan kimia.</p>
+            </div>
+            <div class="lp-stat-item">
+              <div class="lp-stat-num" style="color:#34d399">100%</div>
+              <p class="lp-stat-desc">Aman dari efek samping jantung berdebar atau muka merah.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section: Strong Inside Out (Brand Ambassador & Otot PC Levels) -->
-    <section class="container mx-auto px-4 py-14">
-      <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-10 md:p-14 overflow-hidden relative border border-slate-800 shadow-2xl">
-        <div class="grid md:grid-cols-2 gap-10 items-center">
-          <div class="space-y-6">
-            <div class="inline-block px-3 py-1 bg-red-500/20 text-red-400 text-xs font-bold rounded-full uppercase tracking-wider">
-              Strong Inside Out
-            </div>
-            <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight">
-              Percuma Badan Kekar Kalau <span class="text-red-500">'Adik'</span> Lo Kerdil.
-            </h2>
-            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Banyak cowok nge-gym tiap hari buat gedein <strong class="text-white">bicep</strong>, tapi lupa ngelatih satu-satunya otot yang bikin mereka disebut <strong class="text-white">Pria Sejati</strong>. Jangan jadi singa di gym tapi kucing di ranjang.
-            </p>
-            <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2">
-              <span class="text-xs font-bold uppercase text-red-400 tracking-wider">Tombol Rahasia</span>
-              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Namanya Otot PC (Pubococcygeus). Ini biang kerok kenapa lo cepet keluar atau susah keras. Kalau dia lemah, kelar hidup lo.
+    <!-- Section: Strong Inside Out & Status Otot PC -->
+    <section class="lp-sec">
+      <div class="lp-wrap">
+        <div class="lp-dark-box">
+          <div class="lp-grid-2">
+            <div style="display:flex;flex-direction:column;gap:18px;align-items:flex-start">
+              <div class="lp-pill-red" style="text-transform:uppercase;letter-spacing:0.06em;font-size:0.74rem">
+                Strong Inside Out
+              </div>
+              <h2 class="lp-h2">
+                Percuma Badan Kekar Kalau <span style="color:#f87171">'Adik'</span> Lo Kerdil.
+              </h2>
+              <p style="font-size:0.96rem;line-height:1.65;color:#cbd5e1">
+                Banyak cowok nge-gym tiap hari buat gedein <strong style="color:#fff">bicep</strong>, tapi lupa ngelatih satu-satunya otot yang bikin mereka disebut <strong style="color:#fff">Pria Sejati</strong>. Jangan jadi singa di gym tapi kucing di ranjang.
               </p>
-            </div>
-            <a href="#/bayar" class="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold rounded-xl shadow-lg transition-transform hover:scale-105 text-sm sm:text-base">
-              Latih Otot Dalam Sekarang →
-            </a>
-          </div>
-
-          <!-- Muscle Status Interactive Slider / Visual -->
-          <div class="bg-slate-950 p-6 rounded-3xl border border-slate-800 text-center space-y-6">
-            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Status Otot PC Lo di Level Mana?</span>
-            
-            <div class="grid grid-cols-4 gap-2">
-              <button class="stage-btn py-2 px-1 rounded-xl text-xs font-bold border transition-all bg-red-500/20 text-red-400 border-red-500 active" data-stage="0">
-                Lemah
-              </button>
-              <button class="stage-btn py-2 px-1 rounded-xl text-xs font-bold border transition-all bg-slate-900 text-slate-400 border-slate-800" data-stage="1">
-                Normal
-              </button>
-              <button class="stage-btn py-2 px-1 rounded-xl text-xs font-bold border transition-all bg-slate-900 text-slate-400 border-slate-800" data-stage="2">
-                Kuat
-              </button>
-              <button class="stage-btn py-2 px-1 rounded-xl text-xs font-bold border transition-all bg-slate-900 text-slate-400 border-slate-800" data-stage="3">
-                Terlatih
-              </button>
+              <div class="lp-secret-box">
+                <span class="lp-secret-kicker">Tombol Rahasia</span>
+                <p style="font-size:0.88rem;line-height:1.6;color:#cbd5e1">
+                  Namanya Otot PC (Pubococcygeus). Ini biang kerok kenapa lo cepet keluar atau susah keras. Kalau dia lemah, kelar hidup lo.
+                </p>
+              </div>
+              <a href="#/bayar" class="lp-btn-primary">Latih Otot Dalam Sekarang →</a>
             </div>
 
-            <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 p-2">
-              <img id="stageImg" src="/lp/otot-pc-lemah.webp" alt="Status Otot PC" class="w-full h-auto rounded-xl object-contain max-h-[220px] mx-auto">
-            </div>
-
-            <div id="stageDesc" class="text-sm font-bold text-red-400">
-              Sulit Ereksi & Cepet Keluar
+            <div class="lp-stage-panel">
+              <span class="lp-stage-kicker">Status Otot PC Lo di Level Mana?</span>
+              <div class="lp-stage-tabs">
+                <button type="button" class="lp-stage-btn is-red" data-stage="0">Lemah</button>
+                <button type="button" class="lp-stage-btn" data-stage="1">Normal</button>
+                <button type="button" class="lp-stage-btn" data-stage="2">Kuat</button>
+                <button type="button" class="lp-stage-btn" data-stage="3">Terlatih</button>
+              </div>
+              <div class="lp-stage-img-wrap">
+                <img id="stageImg" src="/lp/otot-pc-lemah.webp" alt="Status Otot PC" width="1408" height="768" loading="lazy" decoding="async">
+              </div>
+              <div id="stageDesc" class="lp-stage-desc" style="color:#f87171">
+                Sulit Ereksi &amp; Cepet Keluar
+              </div>
             </div>
           </div>
         </div>
@@ -353,142 +288,127 @@ export function renderLanding(st, rp) {
     </section>
 
     <!-- Section: Ribet? Nggak Lah, Bro -->
-    <section class="container mx-auto px-4 py-12 text-center max-w-4xl">
-      <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 mb-3">
-        Ribet? Nggak Lah, Bro.
-      </h2>
-      <p class="text-slate-600 text-base max-w-xl mx-auto mb-10">
-        Lo main HP berjam-jam bisa, masa latihan 5 menit buat masa depan 'adik' lo nggak sempat?
-      </p>
+    <section class="lp-sec">
+      <div class="lp-wrap lp-wrap-md">
+        <div class="lp-head">
+          <h2 class="lp-h2">Ribet? Nggak Lah, Bro.</h2>
+          <p class="lp-sub">Lo main HP berjam-jam bisa, masa latihan 5 menit buat masa depan 'adik' lo nggak sempat?</p>
+        </div>
 
-      <div class="grid md:grid-cols-3 gap-6 text-left">
-        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-          <div class="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black mb-4">1</div>
-          <h4 class="font-bold text-lg text-slate-900 mb-2">Login Diam-diam</h4>
-          <p class="text-slate-600 text-sm leading-relaxed">
-            Privasi aman. Nggak perlu ke klinik, nggak perlu tatap muka sama dokter yang bikin canggung.
-          </p>
-        </div>
-        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-          <div class="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black mb-4">2</div>
-          <h4 class="font-bold text-lg text-slate-900 mb-2">Ikuti Video 5 Menit</h4>
-          <p class="text-slate-600 text-sm leading-relaxed">
-            Bisa sambil duduk di kantor, sambil nyetir, atau sambil nunggu istri dandan. Gak ada yang tau.
-          </p>
-        </div>
-        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-          <div class="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black mb-4">3</div>
-          <h4 class="font-bold text-lg text-slate-900 mb-2">Jadi Raja Ranjang</h4>
-          <p class="text-slate-600 text-sm leading-relaxed">
-            Bikin pasangan nagih lagi dan lagi. Nikmati durasi yang belum pernah lo rasain sebelumnya.
-          </p>
+        <div class="lp-grid-3">
+          <div class="lp-card">
+            <div class="lp-step-num">1</div>
+            <h3>Login Diam-diam</h3>
+            <p>Privasi aman. Nggak perlu ke klinik, nggak perlu tatap muka sama dokter yang bikin canggung.</p>
+          </div>
+          <div class="lp-card">
+            <div class="lp-step-num">2</div>
+            <h3>Ikuti Video 5 Menit</h3>
+            <p>Bisa sambil duduk di kantor, sambil nyetir, atau sambil nunggu istri dandan. Gak ada yang tau.</p>
+          </div>
+          <div class="lp-card">
+            <div class="lp-step-num">3</div>
+            <h3>Jadi Raja Ranjang</h3>
+            <p>Bikin pasangan nagih lagi dan lagi. Nikmati durasi yang belum pernah lo rasain sebelumnya.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Section: 4 E-Book Bonus Best Seller -->
-    <section class="container mx-auto px-4 py-12 max-w-5xl">
-      <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-3xl p-6 sm:p-10 shadow-lg">
-        <div class="text-center mb-8 space-y-2">
-          <span class="inline-block px-3 py-1 bg-amber-400 text-amber-950 font-black text-xs uppercase tracking-wider rounded-full">
-            🎁 KHUSUS CHECKOUT HARI INI
-          </span>
-          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900">
-            Bukan Cuma Aplikasi, Dapat <span class="text-amber-700">4 E-Book Best Seller</span> Gratis!
-          </h2>
-          <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
-            Total nilai bonus <strong class="text-slate-900">Rp 499.000</strong>. Kami kasih cuma-cuma biar hasil latihan lo makin maksimal.
-          </p>
-        </div>
-
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded mb-2">FREE</span>
-              <h4 class="font-bold text-slate-900 text-base">Master Kegel</h4>
-              <p class="text-xs text-slate-600 mt-1">Panduan fundamental anatomi & teknik otot.</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400 line-through">Rp 99.000</div>
+    <section class="lp-sec">
+      <div class="lp-wrap">
+        <div class="lp-bonus-box">
+          <div class="lp-head" style="margin-bottom:0">
+            <span class="lp-bonus-pill">🎁 Khusus Checkout Hari Ini</span>
+            <h2 class="lp-h2">
+              Bukan Cuma Aplikasi, Dapat <span style="color:#b45309">4 E-Book Best Seller</span> Gratis!
+            </h2>
+            <p class="lp-sub">
+              Total nilai bonus <strong style="color:#0f172a">Rp 499.000</strong>. Kami kasih cuma-cuma biar hasil latihan lo makin maksimal.
+            </p>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded mb-2">FREE</span>
-              <h4 class="font-bold text-slate-900 text-base">Superfood Pria</h4>
-              <p class="text-xs text-slate-600 mt-1">Daftar makanan alami peningkat hormon.</p>
+          <div class="lp-grid-4">
+            <div class="lp-ebook-card">
+              <div>
+                <span class="lp-free-tag">FREE</span>
+                <h4>Master Kegel</h4>
+                <p>Panduan fundamental anatomi &amp; teknik otot.</p>
+              </div>
+              <div class="lp-ebook-price">Rp 99.000</div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400 line-through">Rp 129.000</div>
-          </div>
-
-          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded mb-2">FREE</span>
-              <h4 class="font-bold text-slate-900 text-base">Napas Stamina</h4>
-              <p class="text-xs text-slate-600 mt-1">Teknik napas agar tidak mudah ngos-ngosan.</p>
+            <div class="lp-ebook-card">
+              <div>
+                <span class="lp-free-tag">FREE</span>
+                <h4>Superfood Pria</h4>
+                <p>Daftar makanan alami peningkat hormon.</p>
+              </div>
+              <div class="lp-ebook-price">Rp 129.000</div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400 line-through">Rp 149.000</div>
-          </div>
-
-          <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm flex flex-col justify-between">
-            <div>
-              <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded mb-2">FREE</span>
-              <h4 class="font-bold text-slate-900 text-base">Kamasutra Pro</h4>
-              <p class="text-xs text-slate-600 mt-1">Posisi & trik durasi maksimal di ranjang.</p>
+            <div class="lp-ebook-card">
+              <div>
+                <span class="lp-free-tag">FREE</span>
+                <h4>Napas Stamina</h4>
+                <p>Teknik napas agar tidak mudah ngos-ngosan.</p>
+              </div>
+              <div class="lp-ebook-price">Rp 149.000</div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400 line-through">Rp 199.000</div>
+            <div class="lp-ebook-card">
+              <div>
+                <span class="lp-free-tag">FREE</span>
+                <h4>Kamasutra Pro</h4>
+                <p>Posisi &amp; trik durasi maksimal di ranjang.</p>
+              </div>
+              <div class="lp-ebook-price">Rp 199.000</div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Section: Testimoni Jantan (No Sensor) -->
-    <section class="container mx-auto px-4 py-12 max-w-5xl">
-      <div class="text-center mb-10">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900">
-          Testimoni Jantan (No Sensor)
-        </h2>
-        <p class="text-slate-600 text-sm sm:text-base mt-1">Cerita asli dari member KegelNesia yang sudah membuktikannya.</p>
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-6">
-        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-          <div class="text-amber-500 font-bold text-lg">★★★★★</div>
-          <p class="text-slate-700 font-medium italic text-sm leading-relaxed">
-            "Awalnya gue kira bohong. Gue coba rutin 2 minggu. Gila, kerasnya beda, Bro. Bini sampe nanya gue minum obat apa. Padahal cuma senam doang."
-          </p>
-          <div class="flex items-center gap-3 pt-2">
-            <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-700">R</div>
-            <div>
-              <div class="font-bold text-slate-900 text-sm">R***, Jakarta</div>
-              <div class="text-xs text-slate-500">Member Premium</div>
-            </div>
-          </div>
+    <section class="lp-sec">
+      <div class="lp-wrap">
+        <div class="lp-head">
+          <h2 class="lp-h2">Testimoni Jantan (No Sensor)</h2>
+          <p class="lp-sub">Cerita asli dari member KegelNesia yang sudah membuktikannya.</p>
         </div>
 
-        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-          <div class="text-amber-500 font-bold text-lg">★★★★★</div>
-          <p class="text-slate-700 font-medium italic text-sm leading-relaxed">
-            "Gue sering beser, dikit-dikit pipis. Mengganggu banget pas meeting. Ikut modul Intermediate, sekarang udah aman terkendali. Bonusnya, durasi 'main' nambah."
-          </p>
-          <div class="flex items-center gap-3 pt-2">
-            <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-700">A</div>
-            <div>
-              <div class="font-bold text-slate-900 text-sm">A***, Surabaya</div>
-              <div class="text-xs text-slate-500">Member Premium</div>
+        <div class="lp-grid-3">
+          <div class="lp-card">
+            <div class="lp-stars">★★★★★</div>
+            <p class="lp-quote">"Awalnya gue kira bohong. Gue coba rutin 2 minggu. Gila, kerasnya beda, Bro. Bini sampe nanya gue minum obat apa. Padahal cuma senam doang."</p>
+            <div class="lp-testi-user">
+              <div class="lp-testi-av">R</div>
+              <div>
+                <div class="lp-testi-name">R***, Jakarta</div>
+                <div class="lp-testi-role">Member Premium</div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-          <div class="text-amber-500 font-bold text-lg">★★★★★</div>
-          <p class="text-slate-700 font-medium italic text-sm leading-relaxed">
-            "AI Mentornya ngebantu banget. Gue malu nanya ke dokter soal posisi. Di sini dijawab detail tanpa nge-judge. Worth it parah harganya."
-          </p>
-          <div class="flex items-center gap-3 pt-2">
-            <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-700">D</div>
-            <div>
-              <div class="font-bold text-slate-900 text-sm">D***, Bandung</div>
-              <div class="text-xs text-slate-500">Member Premium</div>
+          <div class="lp-card">
+            <div class="lp-stars">★★★★★</div>
+            <p class="lp-quote">"Gue sering beser, dikit-dikit pipis. Mengganggu banget pas meeting. Ikut modul Intermediate, sekarang udah aman terkendali. Bonusnya, durasi 'main' nambah."</p>
+            <div class="lp-testi-user">
+              <div class="lp-testi-av">A</div>
+              <div>
+                <div class="lp-testi-name">A***, Surabaya</div>
+                <div class="lp-testi-role">Member Premium</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lp-card">
+            <div class="lp-stars">★★★★★</div>
+            <p class="lp-quote">"AI Mentornya ngebantu banget. Gue malu nanya ke dokter soal posisi. Di sini dijawab detail tanpa nge-judge. Worth it parah harganya."</p>
+            <div class="lp-testi-user">
+              <div class="lp-testi-av">D</div>
+              <div>
+                <div class="lp-testi-name">D***, Bandung</div>
+                <div class="lp-testi-role">Member Premium</div>
+              </div>
             </div>
           </div>
         </div>
@@ -496,196 +416,125 @@ export function renderLanding(st, rp) {
     </section>
 
     <!-- Section: Pricing / Paket Early Bird -->
-    <section class="container mx-auto px-4 py-12 max-w-4xl" id="paket-harga">
-      <div class="text-center mb-8 space-y-2">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900">
-          Investasi Harga Diri
-        </h2>
-        <p class="text-slate-600 text-sm sm:text-base">
-          Lebih murah dari sekali makan di restoran, tapi nyelamatin muka lo di depan istri seumur hidup.
-        </p>
-      </div>
-
-      <div class="bg-white rounded-3xl border-2 border-slate-900 shadow-2xl p-6 sm:p-10 relative overflow-hidden">
-        <div class="absolute top-0 right-0 bg-red-600 text-white text-xs font-black px-5 py-1.5 rounded-bl-2xl uppercase tracking-wider">
-          🔥 Sisa 14 Slot Lagi!
+    <section class="lp-sec" id="paket-harga">
+      <div class="lp-wrap lp-wrap-md">
+        <div class="lp-head">
+          <h2 class="lp-h2">Investasi Harga Diri</h2>
+          <p class="lp-sub">Lebih murah dari sekali makan di restoran, tapi nyelamatin muka lo di depan istri seumur hidup.</p>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-8 items-center">
-          <div class="space-y-4">
-            <span class="inline-block px-3 py-1 bg-slate-100 text-slate-700 font-bold text-xs rounded-full">EARLY BIRD</span>
-            <h3 class="text-2xl sm:text-3xl font-black text-slate-900">Paket Premium Lifetime</h3>
-            <ul class="space-y-3 text-sm text-slate-700 font-medium">
-              <li class="flex items-center gap-2.5">
-                <span class="text-emerald-600 font-bold">✓</span>
-                <span>Akses Selamanya (Cukup Sekali Bayar)</span>
-              </li>
-              <li class="flex items-center gap-2.5">
-                <span class="text-emerald-600 font-bold">✓</span>
-                <span>AI Mentor 24/7 (Privat & Rahasia)</span>
-              </li>
-              <li class="flex items-center gap-2.5">
-                <span class="text-emerald-600 font-bold">✓</span>
-                <span>Modul Latihan Bertahap (Pemula - Ahli)</span>
-              </li>
-              <li class="flex items-center gap-2.5">
-                <span class="text-emerald-600 font-bold">✓</span>
-                <span>Bonus 4 E-Book Best Seller Gratis</span>
-              </li>
-            </ul>
-          </div>
-
-          <div class="text-center md:text-right space-y-3 bg-slate-50 md:bg-transparent p-6 md:p-0 rounded-2xl">
-            <div class="text-sm text-slate-400 line-through font-bold">Harga Normal Rp 499.000</div>
-            <div class="flex items-baseline justify-center md:justify-end gap-1">
-              <span class="text-xl font-bold text-slate-900">Rp</span>
-              <span class="text-5xl sm:text-6xl font-black text-slate-900 tracking-tight">${Math.floor(price / 1000)}</span>
-              <span class="text-xl font-bold text-slate-900">.000</span>
+        <div class="lp-pricing-card">
+          <div class="lp-slot-ribbon">🔥 Sisa 14 Slot Lagi!</div>
+          <div class="lp-grid-2">
+            <div>
+              <span class="lp-early-tag">EARLY BIRD</span>
+              <h3 class="lp-pkg-h3">Paket Premium Lifetime</h3>
+              <ul class="lp-pkg-ul">
+                <li><span class="ck">✓</span><span>Akses Selamanya (Cukup Sekali Bayar)</span></li>
+                <li><span class="ck">✓</span><span>AI Mentor 24/7 (Privat &amp; Rahasia)</span></li>
+                <li><span class="ck">✓</span><span>Modul Latihan Bertahap (Pemula - Ahli)</span></li>
+                <li><span class="ck">✓</span><span>Bonus 4 E-Book Best Seller Gratis</span></li>
+              </ul>
             </div>
-            <p class="text-xs text-red-600 font-bold animate-pulse">
-              ⚡ Harga naik saat slot habis!
-            </p>
-            <div class="pt-4">
-              <a href="#/bayar" class="block w-full py-4 px-6 bg-slate-900 hover:bg-slate-800 text-white text-lg font-extrabold rounded-2xl shadow-xl transition-all hover:scale-[1.02] text-center">
-                Amankan Slot Promo →
-              </a>
-              <p class="mt-3 text-xs text-slate-500">
-                Garansi uang kembali kalau lo nggak ngerasa lebih jantan. (Tapi pasti ngerasa).
-              </p>
+
+            <div class="lp-price-col">
+              <div class="lp-strike">Harga Normal Rp 499.000</div>
+              <div class="lp-price-big">
+                <span class="rp">Rp</span>
+                <span class="num" id="lpPriceK">${priceK}</span>
+                <span class="k">.000</span>
+              </div>
+              <div class="lp-urgency-note">⚡ Harga naik saat slot habis!</div>
+              <a href="#/bayar" class="lp-btn-dark">Amankan Slot Promo →</a>
+              <p class="lp-guarantee-note">Garansi uang kembali kalau lo nggak ngerasa lebih jantan. (Tapi pasti ngerasa).</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section: FAQ Yang Sering Lo Tanya -->
-    <section class="container mx-auto px-4 max-w-3xl py-12">
-      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-6">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 text-center mb-6">
-          Yang Sering Lo Tanya (Padahal Udah Jelas)
-        </h2>
-        
-        <div class="divide-y divide-slate-100">
-          
-          <details class="group py-4" open>
-            <summary class="flex items-start justify-between gap-4 cursor-pointer list-none font-bold text-slate-800">
-              <span class="flex-1">Apakah ini aman? Nggak bikin 'patah'?</span>
-              <span class="text-slate-400 transition-transform group-open:rotate-180">▼</span>
-            </summary>
-            <p class="text-slate-600 mt-2 text-sm leading-relaxed">
-              Aman 100%. Ini senam otot, bukan angkat beban pake 'itu'. Justru ini direkomendasikan dokter urologi buat kesehatan prostat.
-            </p>
-          </details>
-
-          <details class="group py-4">
-            <summary class="flex items-start justify-between gap-4 cursor-pointer list-none font-bold text-slate-800">
-              <span class="flex-1">Bayarnya gimana? Kapan aksesnya aktif?</span>
-              <span class="text-slate-400 transition-transform group-open:rotate-180">▼</span>
-            </summary>
-            <p class="text-slate-600 mt-2 text-sm leading-relaxed">
-              Bayar praktis lewat QRIS dari e-wallet (GoPay, OVO, DANA, ShopeePay) atau m-Banking apa pun. Habis itu kirim bukti bayarnya di halaman pembayaran, atau konfirmasi lewat WhatsApp. Akun lo langsung diaktifkan admin setelah bukti diterima.
-            </p>
-          </details>
-
-          <details class="group py-4">
-            <summary class="flex items-start justify-between gap-4 cursor-pointer list-none font-bold text-slate-800">
-              <span class="flex-1">Ada biaya bulanan nggak?</span>
-              <span class="text-slate-400 transition-transform group-open:rotate-180">▼</span>
-            </summary>
-            <p class="text-slate-600 mt-2 text-sm leading-relaxed">
-              Nggak ada. Sekali bayar ${rp(price)}, aksesnya selamanya.
-            </p>
-          </details>
-
-          <details class="group py-4">
-            <summary class="flex items-start justify-between gap-4 cursor-pointer list-none font-bold text-slate-800">
-              <span class="flex-1">Bisa dipakai di iPhone?</span>
-              <span class="text-slate-400 transition-transform group-open:rotate-180">▼</span>
-            </summary>
-            <p class="text-slate-600 mt-2 text-sm leading-relaxed">
-              Bisa. KegelNesia dibuka lewat browser, jadi jalan di Android maupun iPhone. Bisa juga dipasang ke layar utama biar kayak aplikasi biasa.
-            </p>
-          </details>
-
-          <details class="group py-4">
-            <summary class="flex items-start justify-between gap-4 cursor-pointer list-none font-bold text-slate-800">
-              <span class="flex-1">Videonya ada berapa? Isinya apa aja?</span>
-              <span class="text-slate-400 transition-transform group-open:rotate-180">▼</span>
-            </summary>
-            <p class="text-slate-600 mt-2 text-sm leading-relaxed">
-              Ada video panduan di 3 level: Pemula, Menengah, dan Ahli. Plus timer pemandu otomatis, AI Mentor 24/7, dan panduan gerakan.
-            </p>
-          </details>
-
-          <details class="group py-4">
-            <summary class="flex items-start justify-between gap-4 cursor-pointer list-none font-bold text-slate-800">
-              <span class="flex-1">Berapa lama sampai kerasa hasilnya?</span>
-              <span class="text-slate-400 transition-transform group-open:rotate-180">▼</span>
-            </summary>
-            <p class="text-slate-600 mt-2 text-sm leading-relaxed">
-              Tiap orang beda. Otot dasar panggul umumnya butuh 2-4 minggu latihan rutin buat menguat, jadi kuncinya konsisten tiap hari.
-            </p>
-          </details>
-
-          <details class="group py-4">
-            <summary class="flex items-start justify-between gap-4 cursor-pointer list-none font-bold text-slate-800">
-              <span class="flex-1">Kalau gue sibuk banget gimana?</span>
-              <span class="text-slate-400 transition-transform group-open:rotate-180">▼</span>
-            </summary>
-            <p class="text-slate-600 mt-2 text-sm leading-relaxed">
-              Itu alasan aplikasi ini dibuat. Latihan cuma 3-5 menit/sesi. Bisa pas bangun tidur, pas di WC, atau pas nyetir. Nggak ada alasan nggak sempat.
-            </p>
-          </details>
-
-          <details class="group py-4">
-            <summary class="flex items-start justify-between gap-4 cursor-pointer list-none font-bold text-slate-800">
-              <span class="flex-1">Data gue aman nggak? Malu kalau ketahuan.</span>
-              <span class="text-slate-400 transition-transform group-open:rotate-180">▼</span>
-            </summary>
-            <p class="text-slate-600 mt-2 text-sm leading-relaxed">
-              Aman, Bro. Kita pakai enkripsi standar. Nama di tagihan juga disamarkan. Lo latihan di HP lo sendiri, siapa yang tau?
-            </p>
-          </details>
-
+    <!-- Section: FAQ -->
+    <section class="lp-sec">
+      <div class="lp-wrap lp-wrap-sm">
+        <div class="lp-faq-card">
+          <h2 class="lp-h2" style="text-align:center">Yang Sering Lo Tanya (Padahal Udah Jelas)</h2>
+          <div class="lp-faq-list">
+            <details class="lp-faq-item" open>
+              <summary><span>Apakah ini aman? Nggak bikin 'patah'?</span><span class="lp-faq-arrow">▼</span></summary>
+              <p>Aman 100%. Ini senam otot, bukan angkat beban pake 'itu'. Justru ini direkomendasikan dokter urologi buat kesehatan prostat.</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary><span>Bayarnya gimana? Kapan aksesnya aktif?</span><span class="lp-faq-arrow">▼</span></summary>
+              <p>Bayar praktis lewat QRIS dari e-wallet (GoPay, OVO, DANA, ShopeePay) atau m-Banking apa pun. Habis itu kirim bukti bayarnya di halaman pembayaran, atau konfirmasi lewat WhatsApp. Akun lo langsung diaktifkan admin setelah bukti diterima.</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary><span>Ada biaya bulanan nggak?</span><span class="lp-faq-arrow">▼</span></summary>
+              <p>Nggak ada. Sekali bayar <span id="lpFaqPrice">${rp(price)}</span>, aksesnya selamanya.</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary><span>Bisa dipakai di iPhone?</span><span class="lp-faq-arrow">▼</span></summary>
+              <p>Bisa. KegelNesia dibuka lewat browser, jadi jalan di Android maupun iPhone. Bisa juga dipasang ke layar utama biar kayak aplikasi biasa.</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary><span>Videonya ada berapa? Isinya apa aja?</span><span class="lp-faq-arrow">▼</span></summary>
+              <p>Ada video panduan di 3 level: Pemula, Menengah, dan Ahli. Plus timer pemandu otomatis, AI Mentor 24/7, dan panduan gerakan.</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary><span>Berapa lama sampai kerasa hasilnya?</span><span class="lp-faq-arrow">▼</span></summary>
+              <p>Tiap orang beda. Otot dasar panggul umumnya butuh 2–4 minggu latihan rutin buat menguat, jadi kuncinya konsisten tiap hari.</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary><span>Kalau gue sibuk banget gimana?</span><span class="lp-faq-arrow">▼</span></summary>
+              <p>Itu alasan aplikasi ini dibuat. Latihan cuma 3–5 menit/sesi. Bisa pas bangun tidur, pas di WC, atau pas nyetir. Nggak ada alasan nggak sempat.</p>
+            </details>
+            <details class="lp-faq-item">
+              <summary><span>Data gue aman nggak? Malu kalau ketahuan.</span><span class="lp-faq-arrow">▼</span></summary>
+              <p>Aman, Bro. Kita pakai enkripsi standar. Nama di tagihan juga disamarkan. Lo latihan di HP lo sendiri, siapa yang tau?</p>
+            </details>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Section: Bottom Final Urgency Banner -->
-    <section class="container mx-auto px-4 py-12 max-w-4xl text-center">
-      <div class="bg-gradient-to-r from-red-600 via-orange-600 to-red-600 rounded-3xl p-8 sm:p-12 text-white shadow-2xl space-y-5">
-        <h2 class="text-3xl sm:text-4xl font-black">Masih Mikir?</h2>
-        <p class="text-slate-100 text-base max-w-xl mx-auto leading-relaxed">
-          Sementara lo mikir, puluhan pria lain udah ambil promo ini hari ini. Jangan sampai lo nyesel pas promo habis dan harga balik ke Rp 499.000.
-        </p>
-        <div class="pt-2">
-          <a href="#/bayar" class="inline-flex items-center gap-2 px-8 py-4 bg-white text-slate-900 font-extrabold text-lg rounded-2xl shadow-xl hover:bg-slate-100 transition-all hover:scale-105">
-            Ambil Promo Rp ${price.toLocaleString('id-ID')} Sekarang →
-          </a>
+    <section class="lp-sec">
+      <div class="lp-wrap lp-wrap-md">
+        <div class="lp-final-box">
+          <h2>Masih Mikir?</h2>
+          <p>Sementara lo mikir, puluhan pria lain udah ambil promo ini hari ini. Jangan sampai lo nyesel pas promo habis dan harga balik ke Rp 499.000.</p>
+          <a href="#/bayar" class="lp-btn-white" id="lpFinalBtn">Ambil Promo Rp ${priceFormatted} Sekarang →</a>
         </div>
       </div>
     </section>
 
+    <!-- Footer -->
+    <footer class="lp-foot">
+      © KegelNesia · Program kebugaran pria, bukan pengganti saran dokter. · <a href="#/admin" style="color:#64748b;text-decoration:underline">Admin</a>
+    </footer>
+
     <!-- Floating Sticky Bottom CTA Bar on Mobile -->
-    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-3 z-50 flex items-center justify-between px-5 shadow-2xl">
+    <div class="lp-sticky-bar">
       <div>
-        <div class="text-[10px] text-red-400 font-bold flex items-center gap-1 animate-pulse">
-          🔥 Sisa 14 Slot!
-        </div>
-        <div class="font-bold text-white text-sm">
-          Rp ${price.toLocaleString('id-ID')} <span class="text-slate-400 line-through text-xs ml-1">499rb</span>
+        <div class="lp-sticky-slot">🔥 Sisa 14 Slot!</div>
+        <div class="lp-sticky-price" id="lpStickyPrice">
+          Rp ${priceFormatted} <span>499rb</span>
         </div>
       </div>
-      <a href="#/bayar" class="bg-red-600 hover:bg-red-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg">
-        Ambil Slot →
-      </a>
+      <a href="#/bayar" class="lp-sticky-btn">Ambil Slot →</a>
     </div>
-
   </div>`
 }
 
 // Function to bind interactions on the landing page
 export function bindLandingInteractions(v) {
+  // Smooth scroll without altering location.hash (prevents hash router reload!)
+  const scrollBtn = v.querySelector('#btnScrollDetail')
+  if (scrollBtn) {
+    scrollBtn.onclick = () => {
+      v.querySelector('#detail-program')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
   // Tab Visual Proof
   const btnTab1 = v.querySelector('#btnTabVisual1')
   const btnTab2 = v.querySelector('#btnTabVisual2')
@@ -693,43 +542,42 @@ export function bindLandingInteractions(v) {
 
   if (btnTab1 && btnTab2 && imgVisual) {
     btnTab1.onclick = () => {
-      btnTab1.className = 'px-5 py-2.5 rounded-xl font-bold text-sm transition-all bg-white text-slate-900 shadow-sm'
-      btnTab2.className = 'px-5 py-2.5 rounded-xl font-bold text-sm transition-all text-slate-600 hover:text-slate-900'
+      btnTab1.classList.add('active')
+      btnTab2.classList.remove('active')
       imgVisual.src = '/lp/bukti-visual-1.webp'
     }
     btnTab2.onclick = () => {
-      btnTab2.className = 'px-5 py-2.5 rounded-xl font-bold text-sm transition-all bg-white text-slate-900 shadow-sm'
-      btnTab1.className = 'px-5 py-2.5 rounded-xl font-bold text-sm transition-all text-slate-600 hover:text-slate-900'
+      btnTab2.classList.add('active')
+      btnTab1.classList.remove('active')
       imgVisual.src = '/lp/bukti-visual-2.webp'
     }
   }
 
   // Muscle Stage Selector
   const stages = [
-    { label: 'Lemah', desc: 'Sulit Ereksi & Cepet Keluar', img: '/lp/otot-pc-lemah.webp', color: 'text-red-400', btnClass: 'bg-red-500/20 text-red-400 border-red-500' },
-    { label: 'Normal', desc: 'Durasi Standar, Kadang Lelah', img: '/lp/otot-pc-normal.webp', color: 'text-amber-400', btnClass: 'bg-amber-500/20 text-amber-400 border-amber-500' },
-    { label: 'Kuat', desc: 'Keras Maksimal & Tahan Lama', img: '/lp/otot-pc-kuat.webp', color: 'text-emerald-400', btnClass: 'bg-emerald-500/20 text-emerald-400 border-emerald-500' },
-    { label: 'Terlatih', desc: 'Kontrol Penuh (Multi Orgasme)', img: '/lp/otot-pc-terlatih.webp', color: 'text-cyan-400', btnClass: 'bg-cyan-500/20 text-cyan-400 border-cyan-500' }
+    { desc: "Sulit Ereksi & Cepet Keluar", img: '/lp/otot-pc-lemah.webp', color: '#f87171', activeClass: 'is-red' },
+    { desc: 'Durasi Standar, Kadang Lelah', img: '/lp/otot-pc-normal.webp', color: '#fbbf24', activeClass: 'is-amber' },
+    { desc: 'Keras Maksimal & Tahan Lama', img: '/lp/otot-pc-kuat.webp', color: '#34d399', activeClass: 'is-green' },
+    { desc: 'Kontrol Penuh (Multi Orgasme)', img: '/lp/otot-pc-terlatih.webp', color: '#22d3ee', activeClass: 'is-cyan' }
   ]
 
-  const stageBtns = v.querySelectorAll('.stage-btn')
+  const stageBtns = v.querySelectorAll('.lp-stage-btn')
   const stageImg = v.querySelector('#stageImg')
   const stageDesc = v.querySelector('#stageDesc')
 
   stageBtns.forEach(btn => {
     btn.onclick = () => {
       const idx = +btn.dataset.stage
-      stageBtns.forEach(b => {
-        b.className = 'stage-btn py-2 px-1 rounded-xl text-xs font-bold border transition-all bg-slate-900 text-slate-400 border-slate-800'
-      })
       const cur = stages[idx]
-      btn.className = `stage-btn py-2 px-1 rounded-xl text-xs font-bold border transition-all ${cur.btnClass} active`
+      stageBtns.forEach(b => {
+        b.className = 'lp-stage-btn'
+      })
+      btn.classList.add(cur.activeClass)
       if (stageImg) stageImg.src = cur.img
       if (stageDesc) {
         stageDesc.textContent = cur.desc
-        stageDesc.className = `text-sm font-bold ${cur.color}`
+        stageDesc.style.color = cur.color
       }
     }
   })
 }
-
