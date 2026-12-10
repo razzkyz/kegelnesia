@@ -3,7 +3,7 @@
 body{margin:0;font:16px/1.6 var(--f);color:var(--ink);background:var(--bg)}
 a{color:#2563eb}
 
-.nav{display:flex;justify-content:space-between;align-items:center;padding:12px max(4vw,14px);background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40;gap:12px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:12px max(4vw,14px);background:#ffffff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40;gap:12px}
 .nav nav{display:flex;gap:12px;align-items:center;flex-shrink:0}
 .nav nav a:not(.btn){color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
 .logo{font-weight:800;font-size:1.35rem;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}

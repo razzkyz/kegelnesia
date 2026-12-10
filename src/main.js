@@ -1,9 +1,12 @@
-import { createClient } from '@supabase/supabase-js'
+import { getSb } from './sb.js'
 import './landing.css'
 import './style.css'
 import { renderLanding, bindLandingInteractions } from './landing.js'
 
-const sb = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY)
+const SB_URL = import.meta.env.VITE_SUPABASE_URL
+const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+const qrisPublicUrl = path => path ? `${SB_URL}/storage/v1/object/public/qris/${path}` : null
+
 const app = document.getElementById('app')
 const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID')
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -16,24 +19,67 @@ try {
   if (saved) cachedCfg = { ...DEFAULT_CFG, ...JSON.parse(saved) }
 } catch (_) { }
 
-let st = { user: null, profile: null, cfg: cachedCfg }, timer = null, loaded = false
+let st = { user: null, profile: null, cfg: cachedCfg }, timer = null, loaded = false, loadPromise = null
 
-async function load() {
+const hasAuthSessionInStorage = () => {
   try {
-    const [{ data: { session } }, cfgRes] = await Promise.all([
-      sb.auth.getSession(),
-      sb.from('settings').select('*').single()
-    ])
-    st.user = session?.user ?? null
-    st.profile = st.user ? (await sb.from('profiles').select('*').eq('id', st.user.id).single()).data : null
-    if (cfgRes?.data) {
-      st.cfg = cfgRes.data
-      try { localStorage.setItem('kn_cfg', JSON.stringify(cfgRes.data)) } catch (_) { }
+    return Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('-auth-token'))
+  } catch (_) { return false }
+}
+
+const withTimeout = (promise, ms) => Promise.race([
+  promise,
+  new Promise(resolve => setTimeout(() => resolve(null), ms))
+])
+
+async function fetchSettingsFast() {
+  const ctrl = new AbortController()
+  const tid = setTimeout(() => ctrl.abort(), 3500)
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/settings?select=*&limit=1`, {
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+      signal: ctrl.signal
+    })
+    if (res.ok) {
+      const rows = await res.json()
+      if (rows?.[0]) {
+        st.cfg = rows[0]
+        try { localStorage.setItem('kn_cfg', JSON.stringify(rows[0])) } catch (_) { }
+      }
     }
-  } catch (e) {
-    console.warn('Background load failed, using cached settings:', e)
-  }
-  loaded = true
+  } catch (_) { }
+  clearTimeout(tid)
+}
+
+function load(force = false) {
+  if (loadPromise && !force) return loadPromise
+  loadPromise = (async () => {
+    try {
+      const sb = await getSb()
+      const res = await withTimeout(Promise.all([
+        sb.auth.getSession(),
+        sb.from('settings').select('*').single()
+      ]), 5000)
+      if (res) {
+        const [{ data: { session } }, cfgRes] = res
+        st.user = session?.user ?? null
+        if (st.user) {
+          const profRes = await withTimeout(sb.from('profiles').select('*').eq('id', st.user.id).single(), 4000)
+          st.profile = profRes?.data ?? null
+        } else {
+          st.profile = null
+        }
+        if (cfgRes?.data) {
+          st.cfg = cfgRes.data
+          try { localStorage.setItem('kn_cfg', JSON.stringify(cfgRes.data)) } catch (_) { }
+        }
+      }
+    } catch (e) {
+      console.warn('Load failed, using cached settings:', e)
+    }
+    loaded = true
+  })()
+  return loadPromise
 }
 
 const navLinks = () => st.user
@@ -44,6 +90,7 @@ const nav = () => `<header class="nav"><a href="#/" class="logo" style="display:
 
 function bindLogout() {
   document.getElementById('out')?.addEventListener('click', async () => {
+    const sb = await getSb()
     await sb.auth.signOut()
     st.user = null
     st.profile = null
@@ -65,6 +112,18 @@ function normalizePathRoute() {
 }
 normalizePathRoute()
 
+function syncLandingPrices() {
+  const p = st.cfg?.price || 129000
+  const pk = document.getElementById('lpPriceK')
+  const fq = document.getElementById('lpFaqPrice')
+  const fb = document.getElementById('lpFinalBtn')
+  const sp = document.getElementById('lpStickyPrice')
+  if (pk) pk.textContent = Math.floor(p / 1000)
+  if (fq) fq.textContent = rp(p)
+  if (fb) fb.textContent = `Ambil Promo Rp ${p.toLocaleString('id-ID')} Sekarang →`
+  if (sp) sp.innerHTML = `Rp ${p.toLocaleString('id-ID')} <span>499rb</span>`
+}
+
 async function route() {
   clearInterval(timer)
   const raw = location.hash.slice(1) || '/'
@@ -74,38 +133,55 @@ async function route() {
   const pages = { '/': home, '/login': auth, '/register': auth, '/bayar': pay, '/belajar': learn, '/admin': admin }
   const isHome = !pages[norm] || norm === '/'
 
-  // Render landing page INSTANTLY without blocking on network calls
+  // 1. Render landing page INSTANTLY (0ms, zero Supabase SDK load unless logged in)
   if (isHome) {
     app.innerHTML = nav() + '<main id="v" class="lp-main"></main>'
     bindLogout()
     home(document.getElementById('v'))
     if (!loaded) {
+      const bgTask = async () => {
+        if (hasAuthSessionInStorage()) {
+          await load()
+          if ((location.hash.slice(1) || '/') !== '/') return
+          const nl = document.getElementById('navLinks')
+          if (nl) { nl.innerHTML = navLinks(); bindLogout() }
+        } else {
+          await fetchSettingsFast()
+          if ((location.hash.slice(1) || '/') !== '/') return
+        }
+        syncLandingPrices()
+      }
+      setTimeout(bgTask, 150)
+    }
+    return
+  }
+
+  // 2. Render public pages (/bayar, /login, /register) INSTANTLY without blocking!
+  if (['/bayar', '/login', '/register'].includes(norm)) {
+    app.innerHTML = nav() + '<main id="v" class="app-shell"></main><footer class="foot"><span>© KegelNesia</span><span>Program kebugaran pria, bukan pengganti saran dokter.</span></footer>'
+    bindLogout()
+    const viewEl = document.getElementById('v')
+    pages[norm](viewEl, norm)
+    if (!loaded) {
       load().then(() => {
-        if ((location.hash.slice(1) || '/') !== '/') return
         const nl = document.getElementById('navLinks')
         if (nl) { nl.innerHTML = navLinks(); bindLogout() }
-        const p = st.cfg?.price || 129000
-        const pk = document.getElementById('lpPriceK')
-        const fq = document.getElementById('lpFaqPrice')
-        const fb = document.getElementById('lpFinalBtn')
-        const sp = document.getElementById('lpStickyPrice')
-        if (pk) pk.textContent = Math.floor(p / 1000)
-        if (fq) fq.textContent = rp(p)
-        if (fb) fb.textContent = `Ambil Promo Rp ${p.toLocaleString('id-ID')} Sekarang →`
-        if (sp) sp.innerHTML = `Rp ${p.toLocaleString('id-ID')} <span>499rb</span>`
       })
     }
     return
   }
 
-  await load()
-  // /bayar TIDAK memerlukan login! Langsung bisa checkout dan bayar
-  if (['/belajar', '/admin'].includes(norm) && !st.user) {
+  // 3. Protected pages (/belajar, /admin): show immediate loading state instead of blank screen
+  app.innerHTML = nav() + '<main id="v" class="app-shell"><section class="card auth" style="text-align:center"><p class="mut" style="margin:0">Memuat data...</p></section></main><footer class="foot"><span>© KegelNesia</span><span>Program kebugaran pria, bukan pengganti saran dokter.</span></footer>'
+  bindLogout()
+
+  if (!loaded) await load()
+  if (!st.user) {
     intendedRoute = norm
     return (location.hash = '/login')
   }
-  app.innerHTML = nav() + '<main id="v" class="app-shell"></main><footer class="foot"><span>© KegelNesia</span><span>Program kebugaran pria, bukan pengganti saran dokter.</span></footer>'
-  bindLogout()
+  const nl = document.getElementById('navLinks')
+  if (nl) { nl.innerHTML = navLinks(); bindLogout() }
   await (pages[norm] || home)(document.getElementById('v'), norm)
 }
 window.addEventListener('hashchange', route); route()
@@ -123,16 +199,28 @@ function auth(v, r) {
   <form id="f">
   ${reg ? '<input name="name" placeholder="Nama Lengkap" required>' : ''}<input name="email" type="email" placeholder="Email" required>
   <input name="password" type="password" minlength="6" placeholder="Password (min. 6 karakter)" required><p id="err" class="err"></p>
-  <button class="btn">${reg ? 'Daftar' : 'Masuk'}</button></form>
+  <button class="btn" id="authBtn">${reg ? 'Daftar' : 'Masuk'}</button></form>
   <p class="muted" style="margin-top:12px">${reg ? 'Sudah punya akun? <a href="#/login">Masuk</a>' : 'Belum punya akun? <a href="#/register">Daftar</a> · <a href="#/bayar">Beli Paket</a>'}</p></section>`
   v.querySelector('#f').onsubmit = async e => {
-    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), err = v.querySelector('#err')
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), err = v.querySelector('#err'), btn = v.querySelector('#authBtn')
+    err.textContent = ''
+    btn.disabled = true
+    btn.textContent = reg ? 'Mendaftar...' : 'Memeriksa...'
+    const sb = await getSb()
     const { data, error } = reg
       ? await sb.auth.signUp({ email: d.email, password: d.password, options: { data: { name: d.name } } })
       : await sb.auth.signInWithPassword({ email: d.email, password: d.password })
-    if (error) return (err.textContent = error.message)
-    if (reg && !data.session) return (err.textContent = 'Cek email kamu untuk konfirmasi, lalu masuk.')
-    await load()
+    if (error) {
+      btn.disabled = false
+      btn.textContent = reg ? 'Daftar' : 'Masuk'
+      return (err.textContent = error.message)
+    }
+    if (reg && !data.session) {
+      btn.disabled = false
+      btn.textContent = 'Daftar'
+      return (err.textContent = 'Cek email kamu untuk konfirmasi, lalu masuk.')
+    }
+    await load(true)
     const next = intendedRoute
     intendedRoute = null
     if (next) {
@@ -148,30 +236,39 @@ function auth(v, r) {
 async function pay(v) {
   if (st.profile?.is_active) return (location.hash = '/belajar')
 
-  const c = st.cfg || {}
+  let c = st.cfg || DEFAULT_CFG
   const normalPrice = 499000
   const promoPrice = c.price || 129000
   const bumpPrice = 49000
   const uniqueCode = 100 + Math.floor(Math.random() * 899)
 
-  // Cek apakah ada pembayaran pending jika user login
-  let p = null
-  if (st.user) {
-    const { data: last } = await sb.from('payments').select('*').eq('user_id', st.user.id).order('created_at', { ascending: false }).limit(1)
-    p = last?.[0]
-    if (p?.status === 'pending') {
-      return (v.innerHTML = `<section class="card auth" style="max-width:540px;margin:32px auto;text-align:center">
-        <h2>Menunggu verifikasi</h2>
-        <p>Bukti pembayaran <b>${rp(p.amount)}</b> sudah kami terima (${tgl(p.created_at)}). Akun aktif segera setelah admin memverifikasi.</p>
-        <div style="margin:20px 0"><button class="btn ghost" onclick="location.reload()">Cek status</button></div>
-        <p class="mut" style="font-size:.88rem">Mau konfirmasi lebih cepat? Hubungi admin via WhatsApp:</p>
-        <a class="btn-wa" target="_blank" href="https://api.whatsapp.com/send?phone=${c.whatsapp_number || '6281234567890'}&text=${encodeURIComponent('Halo Admin KegelNesia, saya sudah bayar senilai ' + rp(p.amount) + ' mohon dicek ya.')}">Konfirmasi Cepat via WhatsApp</a>
-      </section>`)
-    }
-  }
-
-  // Render form checkout utama langsung tanpa login
+  // Render form checkout langsung tanpa menunggu jaringan!
   renderCheckout()
+
+  // Jika user sudah login, cek di latar belakang apakah sudah aktif atau punya pending order
+  if (hasAuthSessionInStorage()) {
+    load().then(async () => {
+      if ((location.hash.slice(1) || '/').split('?')[0] !== '/bayar') return
+      c = st.cfg || c
+      if (st.profile?.is_active) return (location.hash = '/belajar')
+      if (st.user) {
+        const sb = await getSb()
+        const { data: last } = await sb.from('payments').select('*').eq('user_id', st.user.id).order('created_at', { ascending: false }).limit(1)
+        const p = last?.[0]
+        if (p?.status === 'pending' && v.querySelector('#orderForm')) {
+          v.innerHTML = `<section class="card auth" style="max-width:540px;margin:32px auto;text-align:center">
+            <h2>Menunggu verifikasi</h2>
+            <p>Bukti pembayaran <b>${rp(p.amount)}</b> sudah kami terima (${tgl(p.created_at)}). Akun aktif segera setelah admin memverifikasi.</p>
+            <div style="margin:20px 0"><button class="btn ghost" onclick="location.reload()">Cek status</button></div>
+            <p class="mut" style="font-size:.88rem">Mau konfirmasi lebih cepat? Hubungi admin via WhatsApp:</p>
+            <a class="btn-wa" target="_blank" href="https://api.whatsapp.com/send?phone=${c.whatsapp_number || '6281234567890'}&text=${encodeURIComponent('Halo Admin KegelNesia, saya sudah bayar senilai ' + rp(p.amount) + ' mohon dicek ya.')}">Konfirmasi Cepat via WhatsApp</a>
+          </section>`
+        }
+      }
+    })
+  } else if (!loaded) {
+    fetchSettingsFast().then(() => { c = st.cfg || c })
+  }
 
   function renderCheckout() {
     v.innerHTML = `
@@ -433,15 +530,21 @@ async function pay(v) {
       btn.disabled = true
       btn.textContent = 'Memproses pesanan...'
 
-      // Auto-signup diam-diam jika belum ada akun
+      // Auto-signup diam-diam jika belum ada akun & pastikan settings terbaru terambil
+      const [sb] = await Promise.all([
+        getSb(),
+        !st.cfg?.qris_path ? fetchSettingsFast() : Promise.resolve()
+      ])
+      c = st.cfg || c
+
       if (!st.user) {
         try {
           const tempPass = 'Kgl_' + Math.random().toString(36).slice(-8) + '!'
-          const { data: signUpData } = await sb.auth.signUp({
+          const { data: signUpData } = await withTimeout(sb.auth.signUp({
             email,
             password: tempPass,
             options: { data: { name, whatsapp } }
-          })
+          }), 4000) || {}
           if (signUpData?.user) {
             st.user = signUpData.user
           }
@@ -465,7 +568,7 @@ async function pay(v) {
   // Langkah 2: Layar Pembayaran QRIS + Upload Bukti Foto + Konfirmasi WhatsApp
   function showPaymentStep(order) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
-    const qrUrl = c.qris_path ? sb.storage.from('qris').getPublicUrl(c.qris_path).data.publicUrl : null
+    const qrUrl = qrisPublicUrl(c.qris_path)
     const waNum = c.whatsapp_number || '6281234567890'
 
     const waMessage = `Halo Admin KegelNesia, saya mau konfirmasi pembayaran QRIS:
@@ -582,6 +685,8 @@ Mohon diproses untuk pengaktifan akses. Terima kasih!`
 
       const userUid = st.user?.id || 'guest-' + Date.now()
       const filePath = `${userUid}/${Date.now()}-${file.name.replace(/[^\w.]/g, '_')}`
+
+      const sb = await getSb()
 
       // 1. Upload foto bukti ke bucket 'proofs'
       const up = await sb.storage.from('proofs').upload(filePath, file)
@@ -707,6 +812,7 @@ async function admin(v) {
       <button class="btn ghost" style="margin-top:12px" onclick="location.reload()">Muat ulang setelah jalankan SQL</button>
     </section>`)
   }
+  const sb = await getSb()
   const [{ data: pays = [] }, { data: users = [] }] = await Promise.all([
     sb.from('payments').select('*, profiles(name,email)').order('created_at', { ascending: false }),
     sb.from('profiles').select('*').order('created_at', { ascending: false })
@@ -748,7 +854,7 @@ async function admin(v) {
         <div id="qrPreviewWrap">
           ${c.qris_path ? `
             <div style="background:#fff;display:inline-block;padding:8px;border:1px solid var(--line);border-radius:8px">
-              <img id="qrPreviewImg" src="${esc(sb.storage.from('qris').getPublicUrl(c.qris_path).data.publicUrl)}" alt="Barcode QRIS" style="max-width:240px;display:block;border-radius:6px">
+              <img id="qrPreviewImg" src="${esc(qrisPublicUrl(c.qris_path))}" alt="Barcode QRIS" style="max-width:240px;display:block;border-radius:6px">
             </div>
             <p class="mut" style="font-size:0.82rem;margin:8px 0 0">Barcode ini tampil otomatis di layar pembayaran pembeli.</p>
           ` : `
@@ -789,17 +895,17 @@ async function admin(v) {
       <td><b>${rp(p.amount)}</b></td>
       <td>
         ${imgUrl
-          ? `<img src="${esc(imgUrl)}" alt="Bukti TF" class="proof-thumb" data-a="zoom" data-url="${esc(imgUrl)}" data-name="${esc(custName)}" data-sender="${esc(p.sender_name || '-')}" data-wa="${esc(p.whatsapp || '-')}" data-amt="${rp(p.amount)}">`
-          : (p.proof_path ? `<button class="btn sm ghost" data-a="view" data-path="${esc(p.proof_path)}">Lihat Foto</button>` : '<span class="mut">-</span>')}
+        ? `<img src="${esc(imgUrl)}" alt="Bukti TF" class="proof-thumb" data-a="zoom" data-url="${esc(imgUrl)}" data-name="${esc(custName)}" data-sender="${esc(p.sender_name || '-')}" data-wa="${esc(p.whatsapp || '-')}" data-amt="${rp(p.amount)}">`
+        : (p.proof_path ? `<button class="btn sm ghost" data-a="view" data-path="${esc(p.proof_path)}">Lihat Foto</button>` : '<span class="mut">-</span>')}
       </td>
       <td><span class="badge ${p.status}">${p.status === 'pending' ? 'Menunggu' : (p.status === 'approved' ? 'Dikonfirmasi' : 'Ditolak')}</span></td>
       <td>
         <div class="acts">
           ${p.status === 'pending'
-            ? `<button class="btn sm ok" data-a="ok" data-id="${p.id}" data-uid="${p.user_id || ''}" data-email="${esc(p.email || '')}">✓ Setujui</button><button class="btn sm bad" data-a="no" data-id="${p.id}">✕ Tolak</button>`
-            : (p.status === 'rejected'
-              ? `<button class="btn sm ok" data-a="ok" data-id="${p.id}" data-uid="${p.user_id || ''}" data-email="${esc(p.email || '')}">Setujui</button>`
-              : (waHref ? `<a class="btn sm ghost" target="_blank" href="${esc(waHref)}" style="text-decoration:none">Kirim WA</a>` : '<span class="mut" style="font-size:.8rem">Selesai</span>'))}
+        ? `<button class="btn sm ok" data-a="ok" data-id="${p.id}" data-uid="${p.user_id || ''}" data-email="${esc(p.email || '')}">✓ Setujui</button><button class="btn sm bad" data-a="no" data-id="${p.id}">✕ Tolak</button>`
+        : (p.status === 'rejected'
+          ? `<button class="btn sm ok" data-a="ok" data-id="${p.id}" data-uid="${p.user_id || ''}" data-email="${esc(p.email || '')}">Setujui</button>`
+          : (waHref ? `<a class="btn sm ghost" target="_blank" href="${esc(waHref)}" style="text-decoration:none">Kirim WA</a>` : '<span class="mut" style="font-size:.8rem">Selesai</span>'))}
         </div>
       </td>
     </tr>`
@@ -855,7 +961,7 @@ async function admin(v) {
     }
     if (d.a === 'no') await sb.from('payments').update({ status: 'rejected' }).eq('id', d.id)
     if (d.a === 'tog') await sb.from('profiles').update({ is_active: d.v !== 'true' }).eq('id', d.uid)
-    await load()
+    await load(true)
     route()
   }
 
@@ -895,7 +1001,7 @@ async function admin(v) {
     btn.disabled = false
     btn.textContent = 'Simpan Pengaturan & QRIS'
     if (r.error) return (err.textContent = r.error.message)
-    await load()
+    await load(true)
     await admin(v)
     const okEl = v.querySelector('#cok')
     if (okEl) okEl.textContent = '✅ Pengaturan & Barcode QRIS berhasil disimpan!'

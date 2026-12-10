@@ -310,8 +310,7 @@
   left: 10px;
   right: 10px;
   bottom: 10px;
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(8px);
+  background: rgba(15, 23, 42, 0.96);
   border: 1px solid rgba(148, 163, 184, 0.25);
   border-radius: 14px;
   padding: 10px 12px;
@@ -381,6 +380,8 @@
 /* Generic Section Spacing & Typography */
 .lp-sec {
   padding: 48px 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 .lp-sec-white {
@@ -388,6 +389,8 @@
   border-top: 1px solid #e2e8f0;
   border-bottom: 1px solid #e2e8f0;
   padding: 56px 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 .lp-head {
@@ -1138,8 +1141,7 @@
   right: 0;
   bottom: 0;
   z-index: 50;
-  background: rgba(15, 23, 42, 0.97);
-  backdrop-filter: blur(10px);
+  background: #0f172a;
   border-top: 1px solid #1e293b;
   padding: 12px 16px;
   display: flex;
